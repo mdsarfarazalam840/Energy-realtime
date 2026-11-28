@@ -2,15 +2,15 @@
   "schema_version": 1,
   "meta": {
     "source": "nasa-apod-cache",
-    "count": 13,
-    "image_count": 12,
+    "count": 14,
+    "image_count": 13,
     "video_count": 1,
     "other_count": 0,
     "first_date": "2026-11-15",
-    "latest_date": "2026-11-27",
+    "latest_date": "2026-11-28",
     "window_days": 14,
-    "generated_at": "2026-11-28T01:30:53.483Z",
-    "cached_at": "2026-11-28T01:30:53.483Z"
+    "generated_at": "2026-11-28T15:42:02.022Z",
+    "cached_at": "2026-11-28T15:42:02.022Z"
   },
   "entries": [
     {
@@ -142,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/Plenilunio1_2048r.jpg?w=2023&h=2048&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
+    },
+    {
+      "date": "2026-11-28",
+      "title": "Apollo 17 VIP Site Anaglyph",
+      "explanation": "Get out your red/blue glasses and check out this stereo scene from Taurus-Littrow valley on the Moon! The color anaglyph features a detailed 3D view of Apollo 17’s Lunar Rover in the foreground. Behind it lies the Lunar Module and distant lunar hills. Because the world was going to be able to watch the Lunar Module’s ascent stage liftoff via the rover’s TV camera, this parking place was also known as the VIP Site. In December of 1972, Apollo 17 astronauts Eugene Cernan and Harrison Schmitt spent about 75 hours on the Moon, while colleague Ronald Evans orbited overhead. The crew returned with 110 kilograms of rock and soil samples, more than from any of the other lunar landing sites. Cernan and Schmitt are still the last to walk ( or drive ) on the Moon. Tomorrow’s picture: dark cloud",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/a17anaglyph_vanMeijgaarden_f.jpg?w=2015&h=2172&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/a17anaglyph_vanMeijgaarden_f.jpg?w=2015&h=2172&fit=clip",
+      "thumbnail_url": "",
+      "copyright": "Gene Cernan, Apollo 17, NASA; Anaglyph by Erik van Meijgaarden"
     }
   ],
   "demo": false
