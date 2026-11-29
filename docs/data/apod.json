@@ -6,23 +6,13 @@
     "image_count": 13,
     "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-11-15",
-    "latest_date": "2026-11-28",
+    "first_date": "2026-11-16",
+    "latest_date": "2026-11-29",
     "window_days": 14,
-    "generated_at": "2026-11-28T23:46:45.146Z",
-    "cached_at": "2026-11-28T23:46:45.146Z"
+    "generated_at": "2026-11-29T07:43:28.023Z",
+    "cached_at": "2026-11-29T07:43:28.023Z"
   },
   "entries": [
-    {
-      "date": "2026-11-15",
-      "title": "Leonid Meteors Through Orion",
-      "explanation": "Where will the next meteor appear? Even during a meteor shower, it is practically impossible to know. Therefore, a good way to enjoy a meteor shower is to find a place where you can sit comfortably and monitor a great expanse of dark sky. And it may be satisfying to share this experience with a friend. The meteor shower depicted was the 2022 Leonids and the view is from Hainan, China looking out over the South China Sea. Meteor streaks captured over a few hours were isolated and added to a foreground image recorded earlier. Leonid meteor streaks trace back to the constellation of Leo and were here seen streaking across the constellation of Orion. The bright red planet Mars appears near the top of the image. The Leonids peak in mid-November every year and so will peak again this week. Bonding over their love of astronomy, the two pictured meteor enthusiasts, shown celebrating their common birthday this month, were later married. Tomorrow’s picture: open space",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/Leonids2022_Hongyang_2880.jpg?w=2880&h=3600&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/Leonids2022_Hongyang_2880.jpg?w=2880&h=3600&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-11-16",
       "title": "NGC 7129: Star Formation with Jets from Webb",
@@ -152,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/a17anaglyph_vanMeijgaarden_f.jpg?w=2015&h=2172&fit=clip",
       "thumbnail_url": "",
       "copyright": "Gene Cernan, Apollo 17, NASA; Anaglyph by Erik van Meijgaarden"
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Barnard 68: Dark Molecular Cloud",
+      "explanation": "Where did all the stars go? What used to be considered a hole in the sky is now known to astronomers as a dark molecular cloud. Here, a high concentration of dust and molecular gas absorbs practically all the visible light emitted from background stars. The eerily dark surroundings help make the interiors of molecular clouds some of the coldest and most isolated place s in the universe. One of the most notable of these dark absorption nebulae is a cloud toward the constellation of the Snake Carrier ( Ophiuchus ) known as Barnard 68, pictured here. That no stars are visible in the center indicates that Barnard 68 is relatively nearby, with measurements placing it about 500 light-years away and half a light-year across. It is not known exactly how molecular cloud s like Barnard 68 form, but it is known that these clouds are themselves likely places for new stars to form. In fact, Barnard 68 itself has been found likely to collapse and form a new star system. It is possible to look right through the cloud in infrared light. Tomorrow’s Picture: open space",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg?w=4000&h=4000&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg?w=4000&h=4000&fit=clip",
+      "thumbnail_url": "",
+      "copyright": ""
     }
   ],
   "demo": false
