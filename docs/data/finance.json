@@ -9428,6 +9428,17 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0000200406-26-000201",
+      "cik": "0000200406",
+      "document": "jnj-20261201.htm",
+      "filed": "2026-12-01",
+      "form": "8-K",
+      "items": "7.01,9.01",
+      "period": "2026-12-01",
+      "ticker": "JNJ",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000201/jnj-20261201.htm"
+    },
+    {
       "accession": "0000104169-26-000174",
       "cik": "0000104169",
       "document": "wmt-20261031.htm",
@@ -12299,17 +12310,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000041/cost-20260415.htm"
     },
     {
-      "accession": "0000200406-26-000076",
-      "cik": "0000200406",
-      "document": "jnj-20260414.htm",
-      "filed": "2026-04-14",
-      "form": "8-K",
-      "items": "2.02,8.01,9.01",
-      "period": "2026-04-14",
-      "ticker": "JNJ",
-      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000076/jnj-20260414.htm"
-    },
-    {
       "accession": "0001193125-26-144028",
       "cik": "0001730168",
       "document": "d87999d8k.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-01T02:24:05Z",
+  "generated_at": "2026-12-02T02:50:15Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12388,7 +12388,7 @@
       "8-K": 193,
       "DEF 14A": 6
     },
-    "latest_filed": "2026-11-30",
+    "latest_filed": "2026-12-01",
     "sectors": [
       "Energy",
       "Financials",
