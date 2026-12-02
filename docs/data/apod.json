@@ -6,23 +6,13 @@
     "image_count": 12,
     "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-11-18",
-    "latest_date": "2026-11-30",
+    "first_date": "2026-11-19",
+    "latest_date": "2026-12-01",
     "window_days": 14,
-    "generated_at": "2026-12-01T02:37:51.848Z",
-    "cached_at": "2026-12-01T02:37:51.848Z"
+    "generated_at": "2026-12-02T03:04:27.740Z",
+    "cached_at": "2026-12-02T03:04:27.740Z"
   },
   "entries": [
-    {
-      "date": "2026-11-18",
-      "title": "A Medium-Sized Solar Flare",
-      "explanation": "What a flare for the chromatic! Today’s image combines a series of images taken over ten minutes capturing the Sun ’s chromosphere, the layer of the Sun ’s atmosphere above its surface where the temperature rises. Why would the Sun become hotter farther away from its core? This is potentially due to energy from the swirling magnetic fields extending up through the Sun’s atmosphere. Those same magnetic fields can twist and snap, releasing light and energetic particles as a solar flare. The H-alpha filter used for today’s image captures light from energized hydrogen atoms as they travel off the Sun’s surface during a flare on May 14, 2025. This flare was classified as an M1 based on GOES observations, meaning it was moderately bright in X-rays. M-class flares can cause radio blackouts at Earth’s poles and minor radiation storms that can harm astronauts. They aren’t even the most powerful flares! NASA, NOAA, and other agencies monitor the Sun to predict and identify such storms so we can protect humans on Earth and in space. Tomorrow’s picture: a horse of a different color",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/solar_M_flare.jpg?w=3000&h=2759&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/solar_M_flare.jpg?w=3000&h=2759&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-11-19",
       "title": "The Horsehead and Flame Nebulas",
@@ -140,6 +130,16 @@
       "media_type": "image",
       "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/BeaverMoon_Keolin_3200.jpg?w=3200&h=4000&fit=clip",
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/BeaverMoon_Keolin_3200.jpg?w=3200&h=4000&fit=clip",
+      "thumbnail_url": "",
+      "copyright": ""
+    },
+    {
+      "date": "2026-12-01",
+      "title": "Asteroids Didymos and Dimorphos After Impact",
+      "explanation": "What happens to a small asteroid if you crash something into it? That is what NASA ‘s DART mission found out in 2022 when visiting the asteroid pair of Didymos and its target moonlet Dimorphos. The goal was planetary defense — to see if a potentially hazardous asteroid could be effectively deflected. Humanity learned that, indeed, sometimes it can. To find out more details of what happened, though, ESA launched the Hera mission, which arrived in late October to image the asteroid pair. In the featured Hera image, the larger Didymos looks just like it used to — but impacted Dimorphos, on the upper left, does not. Close inspection shows that smaller Dimorphos now has a new flattened region roughly the size of a stadium. This region will be closely studied to see how future Earth-defense impactors might be even better designed. Tomorrow’s picture: a bell",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/DimorphosDidymos_Hera_960.jpg?w=960&h=1074&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/DimorphosDidymos_Hera_960.jpg?w=960&h=1074&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
     }
