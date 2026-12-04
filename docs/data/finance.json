@@ -2143,10 +2143,6 @@
       "name": "Salesforce, Inc.",
       "quarterly_net_income": [
         [
-          "2024-04-30",
-          1533000000.0
-        ],
-        [
           "2024-07-31",
           1429000000.0
         ],
@@ -2173,13 +2169,13 @@
         [
           "2026-07-31",
           3526000000.0
+        ],
+        [
+          "2026-10-31",
+          2034000000.0
         ]
       ],
       "quarterly_revenue": [
-        [
-          "2024-04-30",
-          9133000000.0
-        ],
         [
           "2024-07-31",
           9325000000.0
@@ -2207,6 +2203,10 @@
         [
           "2026-07-31",
           11345000000.0
+        ],
+        [
+          "2026-10-31",
+          11630000000.0
         ]
       ],
       "ratios": {
@@ -9428,6 +9428,17 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0001108524-26-000260",
+      "cik": "0001108524",
+      "document": "crm-20261031.htm",
+      "filed": "2026-12-03",
+      "form": "10-Q",
+      "items": "",
+      "period": "2026-10-31",
+      "ticker": "CRM",
+      "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
+    },
+    {
       "accession": "0001108524-26-000258",
       "cik": "0001108524",
       "document": "crm-20261202.htm",
@@ -11793,17 +11804,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000123/cvx-20260527.htm"
     },
     {
-      "accession": "0001108524-26-000127",
-      "cik": "0001108524",
-      "document": "crm-20260430.htm",
-      "filed": "2026-05-28",
-      "form": "10-Q",
-      "items": "",
-      "period": "2026-04-30",
-      "ticker": "CRM",
-      "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000127/crm-20260430.htm"
-    },
-    {
       "accession": "0001104659-26-067509",
       "cik": "0000310158",
       "document": "tm2615833d1_8k.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-03T07:38:31Z",
+  "generated_at": "2026-12-04T07:59:40Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12388,7 +12388,7 @@
       "8-K": 193,
       "DEF 14A": 6
     },
-    "latest_filed": "2026-12-02",
+    "latest_filed": "2026-12-03",
     "sectors": [
       "Energy",
       "Financials",
