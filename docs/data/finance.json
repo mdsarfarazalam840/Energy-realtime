@@ -9428,6 +9428,17 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0001628280-26-077324",
+      "cik": "0001318605",
+      "document": "tsla-20261203.htm",
+      "filed": "2026-12-04",
+      "form": "8-K",
+      "items": "5.07",
+      "period": "2026-12-03",
+      "ticker": "TSLA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077324/tsla-20261203.htm"
+    },
+    {
       "accession": "0001108524-26-000260",
       "cik": "0001108524",
       "document": "crm-20261031.htm",
@@ -12200,17 +12211,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000139/nflx-20260422.htm"
     },
     {
-      "accession": "0001628280-26-026551",
-      "cik": "0001318605",
-      "document": "tsla-20260422.htm",
-      "filed": "2026-04-22",
-      "form": "8-K",
-      "items": "2.02,9.01",
-      "period": "2026-04-22",
-      "ticker": "TSLA",
-      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026026551/tsla-20260422.htm"
-    },
-    {
       "accession": "0000200406-26-000087",
       "cik": "0000200406",
       "document": "jnj-20260329.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-04T07:59:40Z",
+  "generated_at": "2026-12-04T20:56:24Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12388,7 +12388,7 @@
       "8-K": 193,
       "DEF 14A": 6
     },
-    "latest_filed": "2026-12-03",
+    "latest_filed": "2026-12-04",
     "sectors": [
       "Energy",
       "Financials",
