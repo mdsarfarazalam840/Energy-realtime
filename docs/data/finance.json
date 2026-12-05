@@ -9439,6 +9439,28 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077324/tsla-20261203.htm"
     },
     {
+      "accession": "0001104659-26-134848",
+      "cik": "0001018724",
+      "document": "tm2631152d1_8k.htm",
+      "filed": "2026-12-04",
+      "form": "8-K",
+      "items": "8.01,9.01",
+      "period": "2026-12-01",
+      "ticker": "AMZN",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm"
+    },
+    {
+      "accession": "0000310158-26-000257",
+      "cik": "0000310158",
+      "document": "mrk-20261201.htm",
+      "filed": "2026-12-04",
+      "form": "8-K",
+      "items": "5.02",
+      "period": "2026-12-01",
+      "ticker": "MRK",
+      "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000257/mrk-20261201.htm"
+    },
+    {
       "accession": "0001108524-26-000260",
       "cik": "0001108524",
       "document": "crm-20261031.htm",
@@ -11881,17 +11903,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/77476/000110465926065758/tm2615167d1_8k.htm"
     },
     {
-      "accession": "0001104659-26-065717",
-      "cik": "0001018724",
-      "document": "tm2614288d1_8k.htm",
-      "filed": "2026-05-22",
-      "form": "8-K",
-      "items": "5.07",
-      "period": "2026-05-20",
-      "ticker": "AMZN",
-      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926065717/tm2614288d1_8k.htm"
-    },
-    {
       "accession": "0000104169-26-000095",
       "cik": "0000104169",
       "document": "wmt-20260521.htm",
@@ -12121,17 +12132,6 @@
       "period": "2026-04-30",
       "ticker": "MA",
       "url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000029/ma-20260430.htm"
-    },
-    {
-      "accession": "0001104659-26-052081",
-      "cik": "0000310158",
-      "document": "tm2612241d1_8k.htm",
-      "filed": "2026-04-30",
-      "form": "8-K",
-      "items": "2.02,9.01",
-      "period": "2026-04-30",
-      "ticker": "MRK",
-      "url": "https://www.sec.gov/Archives/edgar/data/310158/000110465926052081/tm2612241d1_8k.htm"
     },
     {
       "accession": "0000320193-26-000011",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-04T20:56:24Z",
+  "generated_at": "2026-12-05T07:56:55Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
