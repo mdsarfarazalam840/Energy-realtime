@@ -1,9 +1,12 @@
 name: Ensure Databricks warehouse is running
 description: |
   Starts the Databricks SQL warehouse if it is not already RUNNING and waits
-  until it is. The SQL Statement Execution API does not auto-start a stopped
-  warehouse; it rejects the request with HTTP 400 instead. Run this before any
-  script that calls POST /api/2.0/sql/statements.
+  until it is. Fails immediately when the token is invalid or expired instead
+  of polling for the full timeout.
+
+  On Databricks Free Edition the workspace has a serverless SQL warehouse, and
+  the Statement Execution API starts it automatically on the first query. This
+  action is therefore not required there, but it is kept for classic warehouses.
 
 inputs:
   host:
@@ -38,16 +41,54 @@ runs:
         base="https://${host}"
         url="${base}/api/2.0/sql/warehouses/${DBX_WH}"
 
-        get_state() {
-          curl -sSf -H "Authorization: Bearer ${DBX_TOKEN}" "$url" \
-            | jq -r '.state // "UNKNOWN"'
-        }
-        start_warehouse() {
-          curl -sS -X POST -H "Authorization: Bearer ${DBX_TOKEN}" \
-            "${url}/start" >/dev/null || true
+        LAST_CODE=""
+        LAST_BODY=""
+
+        # Run a request and keep both the HTTP status and the response body.
+        request() {
+          local method="$1" target="$2"
+          local response
+          response=$(curl -sS -X "$method" -w $'\n%{http_code}' \
+            -H "Authorization: Bearer ${DBX_TOKEN}" \
+            "$target" || true)
+          LAST_CODE="${response##*$'\n'}"
+          LAST_BODY="${response%$'\n'*}"
+          if ! [[ "${LAST_CODE}" =~ ^[0-9]{3}$ ]]; then
+            LAST_CODE="000"
+          fi
         }
 
-        initial=$(get_state || echo "UNKNOWN")
+        fail_http() {
+          local message
+          message=$(printf '%s' "${LAST_BODY}" | jq -r '.message // empty' 2>/dev/null || true)
+          echo "::error::Databricks request failed (HTTP ${LAST_CODE}): ${message:-${LAST_BODY}}"
+          case "${LAST_CODE}" in
+            401|403)
+              echo "::error::The token is invalid, expired, or lacks the sql scope. Create a new personal access token in the Databricks workspace and update the DATABRICKS_TOKEN secret."
+              ;;
+            404)
+              echo "::error::Warehouse ${DBX_WH} was not found in ${host}. Check DATABRICKS_WAREHOUSE_ID and DATABRICKS_HOST."
+              ;;
+          esac
+          exit 1
+        }
+
+        get_state() {
+          request GET "$url"
+          if [ "${LAST_CODE}" != "200" ]; then
+            fail_http
+          fi
+          printf '%s' "${LAST_BODY}" | jq -r '.state // "UNKNOWN"'
+        }
+
+        start_warehouse() {
+          request POST "${url}/start"
+          if [ "${LAST_CODE}" -lt 200 ] || [ "${LAST_CODE}" -ge 300 ]; then
+            fail_http
+          fi
+        }
+
+        initial=$(get_state)
         echo "Initial warehouse state: ${initial}"
 
         if [ "$initial" = "RUNNING" ]; then
@@ -60,7 +101,7 @@ runs:
 
         deadline=$(( $(date +%s) + DBX_TIMEOUT ))
         while [ "$(date +%s)" -lt "$deadline" ]; do
-          state=$(get_state || echo "UNKNOWN")
+          state=$(get_state)
           echo "warehouse state: ${state}"
           case "$state" in
             RUNNING)

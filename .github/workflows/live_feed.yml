@@ -51,14 +51,8 @@ jobs:
       - name: Install producer and exporter dependencies
         run: pip install requests "confluent-kafka>=2.4"
 
-      - name: Ensure Databricks warehouse is running
-        uses: ./.github/actions/ensure-databricks-warehouse
-        with:
-          host: ${{ secrets.DATABRICKS_HOST }}
-          token: ${{ secrets.DATABRICKS_TOKEN }}
-          warehouse_id: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
-          timeout_seconds: "300"
-
+      # No warehouse pre-start step: the Free Edition serverless warehouse is
+      # started by the Statement Execution API on the first query.
       - name: Write Kafka CA certificate
         run: echo "${{ secrets.KAFKA_CA_PEM }}" > aiven_ca.pem
 
@@ -79,11 +73,22 @@ jobs:
           test -n "$DATABRICKS_TOKEN" || { echo "::error::Missing DATABRICKS_TOKEN"; exit 1; }
           host="${DATABRICKS_HOST#https://}"; host="${host#http://}"; host="${host%/}"
 
-          run_id=$(curl -sf -X POST \
+          response=$(curl -sS -w $'\n%{http_code}' -X POST \
             -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
             -H "Content-Type: application/json" \
             -d "{\"job_id\": ${DATABRICKS_JOB_ID}}" \
-            "https://${host}/api/2.1/jobs/run-now" | jq -r '.run_id')
+            "https://${host}/api/2.1/jobs/run-now" || true)
+          code="${response##*$'\n'}"
+          body="${response%$'\n'*}"
+          case "${code}" in [0-9][0-9][0-9]) ;; *) code="000" ;; esac
+          if [ "${code}" -lt 200 ] || [ "${code}" -ge 300 ]; then
+            echo "::warning::Databricks run-now failed (HTTP ${code}): ${body}"
+            if [ "${code}" = "401" ] || [ "${code}" = "403" ]; then
+              echo "::warning::DATABRICKS_TOKEN is invalid or expired. Create a new personal access token and update the GitHub secret."
+            fi
+            exit 0
+          fi
+          run_id=$(printf '%s' "${body}" | jq -r '.run_id')
           test -n "$run_id" && test "$run_id" != "null" || { echo "::error::Could not start the Databricks job"; exit 1; }
           echo "Databricks run ${run_id} started"
 
