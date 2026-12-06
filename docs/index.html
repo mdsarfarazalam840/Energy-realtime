@@ -357,22 +357,40 @@
       flights: document.getElementById('badge-flights'),
       news: document.getElementById('badge-news'),
     };
+    // Presence lives on the relay, not on the static origin. A local preview has
+    // no relay, so probing /api/... there would only fill the console with 404s.
+    const presenceIsLocal = location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
+    function readPresenceRelay() {
+      if (presenceIsLocal) return Promise.resolve(null);
+      return fetch('data/live-config.json', { cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (config) {
+          if (!config || !config.enabled || !config.relay_url) return null;
+          return String(config.relay_url).replace(/\/+$/, '');
+        })
+        .catch(function () { return null; });
+    }
+
     function updatePageBadges() {
-      const pages = Object.keys(badgeMap);
-      pages.forEach(page => {
-        fetch(`/api/presence-summary?room=${page}`)
-          .then(function (response) {
-            return response.json();
-          })
-          .then(function (data) {
-            if (badgeMap[page]) {
-              badgeMap[page].textContent = `${data.online} online`;
-            }
-          })
-          .catch(function (error) {
-            console.warn('Presence badge failed for', page, ':', error);
-            if (badgeMap[page]) badgeMap[page].textContent = '--';
-          });
+      readPresenceRelay().then(function (relay) {
+        if (!relay) return;
+        Object.keys(badgeMap).forEach(function (page) {
+          const badge = badgeMap[page];
+          if (!badge) return;
+          const url = `${relay}/api/presence-summary?room=${encodeURIComponent(page)}`;
+          fetch(url, { cache: 'no-store' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (data) {
+              if (data && typeof data.online === 'number') {
+                badge.textContent = `${data.online} online`;
+              }
+            })
+            .catch(function () {
+              // Relay unreachable: keep the placeholder, stay quiet.
+            });
+        });
       });
     }
     // Initial load and then every 15s

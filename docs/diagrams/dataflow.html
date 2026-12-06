@@ -14997,19 +14997,32 @@
 
     // --- Presence summary ---
     const presenceSummaryEl = document.getElementById('presence-summary');
+    const presenceIsLocal = location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    function readPresenceRelay() {
+      if (presenceIsLocal) return Promise.resolve(null);
+      return fetch('../data/live-config.json', { cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (config) {
+          if (!config || !config.enabled || !config.relay_url) return null;
+          return String(config.relay_url).replace(/\/+$/, '');
+        })
+        .catch(function () { return null; });
+    }
     function updatePresenceSummary() {
-      fetch('/api/presence-summary?room=energy')
-        .then(function (response) {
-          return response.json();
-        })
-        .then(function (data) {
-          if (presenceSummaryEl) {
-            presenceSummaryEl.textContent = `${data.online} online`;
-          }
-        })
-        .catch(function (error) {
-          console.warn('Presence summary failed:', error);
-        });
+      readPresenceRelay().then(function (relay) {
+        if (!relay) return;
+        fetch(`${relay}/api/presence-summary?room=energy`, { cache: 'no-store' })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (data) {
+            if (presenceSummaryEl && data && typeof data.online === 'number') {
+              presenceSummaryEl.textContent = `${data.online} online`;
+            }
+          })
+          .catch(function () {
+            // Relay unreachable: keep the placeholder, stay quiet.
+          });
+      });
     }
     // Initial load and then every 15s
     updatePresenceSummary();
