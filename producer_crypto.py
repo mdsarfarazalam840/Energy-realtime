@@ -26,7 +26,6 @@ Environment:
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import os
 import time
@@ -203,49 +202,44 @@ def build_messages(client: CoinGeckoClient, coins: int, trending: int) -> list[d
 def build_producer(topic: str):
     from confluent_kafka import Producer
 
-    return Producer(
-        {
-            "bootstrap.servers": os.environ["KAFKA_BOOTSTRAP"],
-            "security.protocol": "SASL_SSL",
-            "sasl.mechanism": "SCRAM-SHA-256",
-            "sasl.username": env_str("KAFKA_USERNAME") or "avnadmin",
-            "sasl.password": env_str("KAFKA_PASSWORD"),
-            "ssl.ca.location": os.environ.get("KAFKA_CA_LOCATION", "aiven_ca.pem"),
-            "client.id": "voltscope-crypto-producer",
-            "message.timeout.ms": 30000,
-        }
-    )
+    from voltscope_kafka import producer_settings
+
+    return Producer(producer_settings("voltscope-crypto-producer"))
 
 
 def produce(messages: list[dict[str, Any]], topic: str, dry_run: bool) -> int:
+    from voltscope_kafka import compact_json, report_throughput
+
     if dry_run:
+        total = 0
         for message in messages:
-            print(f"Dry: {json.dumps(message)}")
-        print(f"Dry run: {len(messages)} crypto message(s); nothing produced to Kafka.")
+            payload = compact_json(message)
+            total += len(payload)
+            print(f"Dry: {payload.decode('utf-8')}")
+        print(
+            f"Dry run: {len(messages)} crypto message(s), {total / 1024:.1f} KiB "
+            f"(avg {total / max(len(messages), 1):.0f} B); nothing produced to Kafka."
+        )
         return 0
 
+    import time
+
     producer = build_producer(topic)
+    started = time.monotonic()
+    produced_bytes = 0
     for message in messages:
         key = str(message.get("coin_id") or "").encode("utf-8")
-        producer.produce(topic, value=json.dumps(message).encode("utf-8"), key=key)
+        payload = compact_json(message)
+        produced_bytes += len(payload) + len(key)
+        producer.produce(topic, value=payload, key=key)
         producer.poll(0)
     undelivered = producer.flush(30)
     if undelivered:
         print(f"Kafka flush ended with {undelivered} message(s) undelivered.")
         return 1
+    report_throughput(produced_bytes, time.monotonic() - started, len(messages))
     print(f"Produced {len(messages)} crypto message(s) to {topic}.")
     return 0
-
-
-def env_int(name: str, default: int) -> int:
-    raw = env_str(name)
-    if raw is None:
-        return default
-    try:
-        return int(raw)
-    except ValueError:
-        print(f"warning: {name}={raw!r} is not an integer; using {default}")
-        return default
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

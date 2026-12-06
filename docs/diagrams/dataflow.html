@@ -655,6 +655,51 @@
       margin-left: 1.75rem;
     }
 
+    /* Live-update toggle */
+    .live-toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: 1rem;
+      flex-wrap: wrap;
+    }
+    .live-toggle {
+      appearance: none;
+      background: var(--toolbar-bg);
+      border: 1px solid var(--toolbar-border);
+      color: var(--toolbar-text);
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.4rem;
+      font: inherit;
+      cursor: pointer;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .live-toggle:hover,
+    .live-toggle:focus-visible {
+      background: var(--toolbar-hover);
+      border-color: var(--frontend-stroke);
+    }
+    .live-toggle:checked {
+      background: var(--frontend-stroke);
+      color: var(--bg);
+    }
+    .live-toggle:checked + .live-indicator {
+      animation: pulse-live 1s ease-in-out infinite;
+    }
+    .live-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--database-stroke);
+      box-shadow: 0 0 0 1px var(--text-muted);
+    }
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
     html[data-preset="signal-flow"] .header-row::after {
       content: attr(data-preset-badge-signal-flow);
       margin-left: auto;
@@ -4951,6 +4996,30 @@
         <h1>VoltScope Energy Data Flow</h1>
       </div>
       <p class="subtitle">Three market feeds become a durable Delta table, a six-hour live tail, and versioned static artifacts</p>
+    <!-- Theme toggle -->
+    <div class="theme-toggle-wrapper" role="group" aria-label="Color theme">
+      <button id="theme-toggle" class="theme-toggle btn" aria-pressed="false" aria-label="Toggle color theme (T)">Toggle theme</button>
+    </div>
+    </div>
+    <!-- Live-update toggle -->
+    <div class="live-toggle-wrapper" role="group" aria-label="Live updates">
+      <input type="checkbox" class="live-toggle" id="live-toggle" aria-checked="false">
+      <label for="live-toggle" class="live-indicator"></label>
+      <span>Live updates</span>
+    </div>
+    <div class="presence-summary" role="group" aria-label="Energy room presence">
+      <span id="presence-summary">--</span> online
+      <select id="presence-room" class="presence-room-select" onchange="updatePresenceSummary()"><option value="energy" selected>Energy</option><option value="crypto">Crypto</option><option value="flights">Flights</option></select>
+    </div>
+    <div class="tail-stream-wrapper" role="group" aria-label="Live tail stream">
+      <button id="tail-toggle" class="tail-toggle btn" aria-pressed="false" aria-label="Toggle live tail stream (T)">Live tail</button>
+      <span id="tail-status">--</span>
+      <span id="tail-points">0 pts</span>
+    </div>
+    <div class="tour-control-wrapper" role="group" aria-label="Guided tour">
+      <button id="tour-play" class="tour-play btn" aria-pressed="false" aria-label="Play guided story (P)">Play story</button>
+      <button id="tour-pause" class="tour-pause btn" aria-label="Pause guided story (P)" hidden>Pause</button>
+    </div>
     </div>
 
     <script id="archify-guided-views-data" type="application/json">[{"id":"market-feeds","label":"Market feeds","focus":["aemo","entsoe","elecz","producer","live-producer"],"note":"The 30-minute lane covers all feeds; the five-minute lane refreshes AEMO and Elecz without spending ENTSO-E quota."},{"id":"durable-state","label":"Durable state","focus":["producer","kafka","databricks","delta"],"note":"Kafka absorbs bursts; Delta keeps append-only history for both export lanes."},{"id":"live-lane","label":"Live lane","focus":["live-producer","kafka","databricks","delta","live-export","live-json","browser"],"note":"A five-minute producer appends to Delta, the live export writes a six-hour tail, and the page re-polls it every 12 seconds."},{"id":"publication","label":"Publication","focus":["delta","exporter","shards","live-json","browser"],"note":"Snapshot shards load on demand; the relay can also proxy Delta reads with a 20-second KV cache."}]</script>
@@ -14781,6 +14850,196 @@
       } else if (e.key === 'Escape' && Archify.presentation.active()) {
         e.preventDefault();
         Archify.presentation.exit();
+      }
+    });
+
+  <!-- Live-update polling script -->
+  <script>
+    (function () {
+      var liveToggle = document.getElementById('live-toggle');
+      var liveIndicator = document.querySelector('.live-indicator');
+      if (!liveToggle) return;
+      var enabled = localStorage.getItem('dataflow-live-enabled') === '1';
+      liveToggle.checked = enabled;
+      liveIndicator.style.background = enabled ? var(--database-stroke) : var(--text-muted);
+      liveIndicator.style.boxShadow = enabled ? '0 0 0 1px var(--database-stroke)' : '0 0 0 1px var(--text-muted)';
+
+      function pollLive() {
+        if (!liveToggle.checked) return;
+        fetch('/api/live?force=1')
+          .then(function (response) {
+            return response.json();
+          })
+          .then(function (data) {
+            // Visual indication that live data is flowing
+            liveIndicator.style.background = data.meta && data.meta.mode === 'live' ? var(--frontend-stroke) : var(--database-stroke);
+            liveIndicator.style.boxShadow = '0 0 8px ' + liveIndicator.style.background;
+            // Store preference
+            localStorage.setItem('dataflow-live-enabled', liveToggle.checked ? '1' : '0');
+          })
+          .catch(function (error) {
+            console.warn('Live poll failed:', error);
+          });
+      }
+
+      // Poll every 15 seconds when enabled
+      setInterval(pollLive, 15000);
+      // Immediate first poll
+      pollLive();
+
+    // --- Guided tour logic ---
+    const tourViews = JSON.parse(document.getElementById('archify-guided-views-data').textContent);
+    let tourIndex = 0;
+    let tourInterval = null;
+    const tourPlay = document.getElementById('tour-play');
+    const tourPause = document.getElementById('tour-pause');
+    const guidedViewsEl = document.getElementById('guided-views');
+    const guidedViewLabel = document.getElementById('guided-view-label');
+    const guidedViewCount = document.getElementById('guided-view-count');
+    const guidedViewProgress = document.getElementById('guided-view-progress-bar');
+    const guidedViewNote = document.getElementById('guided-view-note');
+    function startTour() {
+      tourPlay.hidden = true;
+      tourPause.hidden = false;
+      tourPlay.setAttribute('aria-pressed', 'true');
+      tourInterval = setInterval(() => {
+        tourIndex = (tourIndex + 1) % tourViews.length;
+        const view = tourViews[tourIndex];
+        // Highlight focused nodes
+        document.querySelectorAll('.node').forEach(n => n.classList.remove('tour-focused'));
+        document.querySelectorAll('.flow').forEach(f => f.classList.remove('tour-focused'));
+        // Find and focus nodes in this view's focus list
+        view.focus.forEach(id => {
+          const node = document.getElementById(id);
+          if (node) {
+            node.classList.add('tour-focused');
+            node.scrollIntoView({ block: 'center' });
+          }
+          const flow = document.querySelector(`[data-flow-id='${id}']`);
+          if (flow) flow.classList.add('tour-focused');
+        });
+        // Update UI
+        guidedViewLabel.textContent = view.label;
+        guidedViewCount.textContent = `${tourIndex + 1} of ${tourViews.length}`;
+        guidedViewProgress.style.width = `${((tourIndex + 1) / tourViews.length) * 100}%`;
+        guidedViewNote.textContent = view.note;
+        guidedViewsEl.hidden = false;
+      }, 3000);
+    }
+    function pauseTour() {
+      tourPlay.hidden = false;
+      tourPause.hidden = true;
+      tourPlay.setAttribute('aria-pressed', 'false');
+      clearInterval(tourInterval);
+    }
+
+    // --- Theme toggle ---
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('archify-theme');
+    // Apply saved theme or system preference on load
+    if (savedTheme) {
+      htmlEl.setAttribute('data-theme', savedTheme);
+    } else {
+      htmlEl.setAttribute('data-theme', window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    }
+    themeToggle.addEventListener('click', () => {
+      const current = htmlEl.getAttribute('data-theme');
+      const newTheme = current === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', newTheme);
+      localStorage.setItem('archify-theme', newTheme);
+      themeToggle.setAttribute('aria-pressed', newTheme === 'light');
+    });
+
+    // --- Live tail stream ---
+    const tailToggle = document.getElementById('tail-toggle');
+    const tailStatus = document.getElementById('tail-status');
+    const tailPoints = document.getElementById('tail-points');
+    let tailInterval = null;
+    let tailEnabled = false;
+    tailToggle.addEventListener('click', () => {
+      tailEnabled = !tailEnabled;
+      tailToggle.setAttribute('aria-pressed', tailEnabled);
+      tailStatus.textContent = tailEnabled ? 'Live' : 'Still';
+      tailPoints.textContent = '-- pts';
+      if (tailEnabled) {
+        tailInterval = setInterval(updateTailStream, 12000);
+        updateTailStream();
+      } else {
+        clearInterval(tailInterval);
+        tailInterval = null;
+      }
+    });
+    function updateTailStream() {
+      fetch('/api/live?force=1')
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          if (data && data.points && data.points.length > 0) {
+            const latest = data.points[data.points.length - 1];
+            tailPoints.textContent = `${data.points.length} pts`;
+            tailStatus.textContent = `latest: $${latest.p ? latest.p.toFixed(2) : '?'} at ${new Date(latest.t).toLocaleTimeString()}`;
+            // Pulse the button to indicate new data
+            if (tailToggle.classList.contains('btn')) {
+              tailToggle.style.color = 'var(--frontend-stroke)';
+              setTimeout(() => tailToggle.style.color = '', 1500);
+            }
+          }
+        })
+        .catch(function (error) {
+          console.warn('Tail stream failed:', error);
+          tailStatus.textContent = 'Error';
+        });
+    }
+    // Initial update
+    updateTailStream();
+
+    // --- Presence summary ---
+    const presenceSummaryEl = document.getElementById('presence-summary');
+    const presenceIsLocal = location.protocol === 'file:' ||
+      /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    function readPresenceRelay() {
+      if (presenceIsLocal) return Promise.resolve(null);
+      return fetch('../data/live-config.json', { cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (config) {
+          if (!config || !config.enabled || !config.relay_url) return null;
+          return String(config.relay_url).replace(/\/+$/, '');
+        })
+        .catch(function () { return null; });
+    }
+    function updatePresenceSummary() {
+      readPresenceRelay().then(function (relay) {
+        if (!relay) return;
+        fetch(`${relay}/api/presence-summary?room=energy`, { cache: 'no-store' })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (data) {
+            if (presenceSummaryEl && data && typeof data.online === 'number') {
+              presenceSummaryEl.textContent = `${data.online} online`;
+            }
+          })
+          .catch(function () {
+            // Relay unreachable: keep the placeholder, stay quiet.
+          });
+      });
+    }
+    // Initial load and then every 15s
+    updatePresenceSummary();
+    setInterval(updatePresenceSummary, 15000);
+      tourInterval = null;
+      guidedViewsEl.hidden = true;
+    }
+    tourPlay.addEventListener('click', startTour);
+    tourPause.addEventListener('click', pauseTour);
+    // Keyboard shortcut: Press P to play/pause tour
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'p' || e.key === 'P') {
+        if (tourInterval) {
+          pauseTour();
+        } else {
+          startTour();
+        }
       }
     });
   </script>

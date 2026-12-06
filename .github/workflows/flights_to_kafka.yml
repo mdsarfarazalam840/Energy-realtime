@@ -95,23 +95,23 @@ jobs:
         run: python producer_flights.py --snapshot docs/data/flights.json
 
       - name: Trigger Databricks availableNow ingest
-        if: ${{ vars.FLIGHTS_DATABRICKS_JOB_ID != '' }}
+        # Runs by default; set the repository variable FLIGHTS_TRIGGER_DATABRICKS
+        # to "false" to disable the Databricks hop. The job id is resolved from
+        # the bundle by name, so no variable is required any more.
+        if: ${{ vars.FLIGHTS_TRIGGER_DATABRICKS != 'false' }}
         continue-on-error: true
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-          FLIGHTS_DATABRICKS_JOB_ID: ${{ vars.FLIGHTS_DATABRICKS_JOB_ID }}
         run: |
-          set -euo pipefail
-          test -n "${DATABRICKS_HOST}" || { echo "::error::Missing DATABRICKS_HOST"; exit 1; }
-          test -n "${DATABRICKS_TOKEN}" || { echo "::error::Missing DATABRICKS_TOKEN"; exit 1; }
-          host="${DATABRICKS_HOST#https://}"; host="${host#http://}"; host="${host%/}"
-          curl -sS --fail -X POST \
-            -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "{\"job_id\": ${FLIGHTS_DATABRICKS_JOB_ID}}" \
-            "https://${host}/api/2.1/jobs/run-now"
-          echo "Triggered Databricks job ${FLIGHTS_DATABRICKS_JOB_ID}."
+          # The job id is resolved from the bundle by name. The old
+          # FLIGHTS_DATABRICKS_JOB_ID variable pointed at a job that no longer
+          # exists, so it is deliberately NOT passed as an override.
+          python scripts/trigger_databricks_job.py \
+            --job-name flights_kafka_job \
+            --skip-if-running \
+            --wait \
+            --max-wait-seconds 1200
 
       - name: Bridge Kafka to MotherDuck
         env:

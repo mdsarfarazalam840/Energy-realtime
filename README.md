@@ -129,7 +129,7 @@ The status chip reads `Live snapshot` when the published JSON is fresh, shows th
 - **Zone registry**: market zones and source mappings are centralized, with `AEMO_REGIONS`, `ENTSOE_ZONES`, and `ELECZ_ZONES` overrides.
 - **Per-zone isolation**: a failed fetch logs and skips that zone; the other zones still publish.
 - **Kafka security**: SASL_SSL with SCRAM-SHA-256 and a CA certificate.
-- **Databricks secret scope** for the Kafka password; no password in the notebook.
+- **Databricks secret scope** for the Kafka password; no credential in source or in the query plan.
 - **Structured Streaming** with `availableNow`, so the job drains available offsets and stops.
 - **Delta Lake** append-only history in Unity Catalog.
 - **SQL Statement API** export with polling, retries, and chunk handling.
@@ -211,9 +211,8 @@ The runtime diagram shows where data moves; this map shows where that behavior l
 | Market producer | `producer_dual.py` | Fetch AEMO five-minute NEM dispatch prices, ENTSO-E day-ahead prices, and Elecz DE spot; normalize and produce to Kafka |
 | Live producer | `.github/workflows/live_feed.yml` | Refresh AEMO dispatch and Elecz DE spot every five minutes without spending the ENTSO-E quota |
 | Kafka topic | Aiven Kafka | Durable buffer for all market price readings; topic `energy-prices` |
-| Databricks job | `src/kafka_ingest.ipynb`, `resources/energy_job.yml` | Read Kafka with Structured Streaming and append price rows to Delta |
-| Delta table | `workspace.default.energy_prices_realtime` | Append-only price history in Unity Catalog |
-| Checkpoint volume | `/Volumes/workspace/default/energy_realtime/checkpoints` | Streaming checkpoint state |
+| Databricks job | `src/sql/energy_prices_ingest.sql`, `resources/energy_job.yml` | SQL task: read Kafka with `read_kafka` + `secret()` and `MERGE` new price rows into Delta |
+| Delta table | `workspace.default.energy_prices_realtime` | Price history in Unity Catalog, idempotent on `(timestamp, zone, source)` |
 | CA volume | `/Volumes/workspace/default/energy_realtime/aiven_ca.pem` | Kafka TLS trust material for Databricks |
 | Snapshot exporter | `scripts/export_dashboard_data.py`, `scripts/dashboard_shards.py` | Query the table through the SQL Statement API, normalize, then write `docs/data/energy.json`, `docs/data/index.json`, and the UTC-day shards |
 | Live exporter | `scripts/export_live_data.py` | Publish the newest six hours as `docs/data/live.json` |
@@ -221,7 +220,7 @@ The runtime diagram shows where data moves; this map shows where that behavior l
 | Browser app | `docs/assets/js/` | Three.js scene, date picker, filters, charts, replay, live merge, URL state |
 | Crypto dashboard | `producer_crypto.py`, `scripts/export_crypto_data.py` | CoinGecko public API → Kafka → Databricks → `docs/data/crypto.json` → `crypto.html` |
 | Flights producer | `producer_flights.py`, `.github/workflows/flights_to_kafka.yml` | One adsb.lol snapshot → Kafka `flights-positions`, keyed by ICAO address |
-| Flights ingest | `src/flights_ingest.ipynb`, `resources/flights_job.yml` | `availableNow` Kafka read → Delta `flights_positions` |
+| Flights ingest | `src/sql/flights_positions_ingest.sql`, `resources/flights_job.yml` | SQL `read_kafka` + `MERGE` → Delta `flights_positions`, pruned to new snapshots |
 | MotherDuck bridge | `scripts/bridge_flights_to_motherduck.py` | Kafka consumer → DuckDB upsert into `flights.flights_positions` |
 | Finance dashboard | `scripts/export_edgar_data.py` | SEC EDGAR company facts and submissions → `docs/data/finance.json` → `finance.html` |
 | Tech Pulse | `scripts/cache_hn.mjs` | Hacker News top stories → `docs/data/tech-news.json` → `tech.html` |
@@ -234,7 +233,7 @@ The runtime diagram shows where data moves; this map shows where that behavior l
 - **Market APIs → GitHub Actions**: public HTTPS feeds; AEMO NEMWeb requires no key, while the optional ENTSO-E feed uses its API key.
 - **GitHub Actions → Kafka**: SASL_SSL, SCRAM-SHA-256, CA file written from `KAFKA_CA_PEM`.
 - **GitHub Actions → Databricks**: bearer token from `DATABRICKS_TOKEN`, warehouse ID from a repository variable.
-- **Databricks → Kafka**: password read from the `kafka-scope` secret scope, not stored in the notebook.
+- **Databricks → Kafka**: the password is resolved inside `read_kafka` with `secret('kafka-scope', 'aiven-password')`, so no credential is stored in any file or query plan.
 - **Databricks → Delta**: Unity Catalog permissions; the bundle deploys to `workspace.default`.
 - **Exporter → Pages**: the exporter only writes static JSON files; the browser never receives a token.
 - **Browser → relay**: the optional Worker sees a presence WebSocket only; it does not receive Kafka or Databricks credentials from the page.
@@ -342,7 +341,7 @@ The data flow is generated from [`docs/diagrams/specs/dataflow.json`](docs/diagr
 | Producer | Normalized messages | Kafka topic `energy-prices` | One price message per selected region/zone; shared schema |
 | Transport | Kafka topic | Consumer offsets | SASL_SSL, SCRAM-SHA-256, CA-verified TLS |
 | Ingest | Kafka JSON values | Delta rows | `availableNow` drains available offsets, then stops |
-| Storage | Append operations | `energy_prices_realtime` | Append-only history; checkpointed stream |
+| Storage | `MERGE` operations | `energy_prices_realtime` | Idempotent history, keyed on `(timestamp, zone, source)` |
 | Snapshot export | SQL rows | `docs/data/index.json` + `docs/data/days/*.json` | Deduplicated, finite prices, atomic write, stale shards pruned |
 | Live export | SQL rows | `docs/data/live.json` | Six-hour tail, 2000-row cap, committed only when the payload changes |
 | Publication | Static JSON | Pages build | No token, no server; immutable past days, revalidated manifest |
@@ -463,7 +462,7 @@ AUD/MWh value with the daily conversion rate:
 
 ### Delta table
 
-`workspace.default.energy_prices_realtime` is created by the notebook from the parsed Kafka schema. AEMO rows carry `source = "aemo"`, one of the five region codes in `zone`, a five-minute UTC timestamp, and prices in EUR/MWh (with the original AUD/MWh in Kafka only).
+`workspace.default.energy_prices_realtime` is written by `src/sql/energy_prices_ingest.sql`. AEMO rows carry `source = "aemo"`, one of the five region codes in `zone`, a five-minute UTC timestamp, and prices in EUR/MWh (with the original AUD/MWh in Kafka only).
 
 | Column | Spark type | Notes |
 |---|---|---|
@@ -472,9 +471,9 @@ AUD/MWh value with the daily conversion rate:
 | `price` | `double` | EUR/MWh |
 | `source` | `string` | `aemo`, `elecz`, or `entsoe` |
 
-The stream writes with `outputMode("append")`, `trigger(availableNow=True)`, and a checkpoint in the Unity Catalog volume. There is no `MERGE` dedupe in the Delta write; the exporter deduplicates the snapshot by `(source, zone, timestamp)`.
+Each run re-reads what the 3-day Kafka retention still holds and `MERGE`s it into Delta, keyed on `(timestamp, zone, source)`. A batch read has no checkpoint, so the merge key is what makes a re-read a no-op - including ENTSO-E republishing day-ahead prices with unchanged timestamps. The exporter still deduplicates its snapshot by `(source, zone, timestamp)`.
 
-The notebook schema reads `timestamp`, `zone`, `price`, and `source` only. The extra `country`, `market`, `price_local`, `unit_local`, and `fx_rate` fields stay in Kafka for future enrichment and are ignored by the stream, so the Delta table needs no migration.
+The SQL schema reads `timestamp`, `zone`, `price`, and `source` only. The extra `country`, `market`, `price_local`, `unit_local`, and `fx_rate` fields stay in Kafka for future enrichment and are ignored by the merge, so the Delta table needs no migration.
 
 
 ### Supported zones
@@ -754,8 +753,10 @@ Energy-realtime/
 │   ├── bridge_flights_to_motherduck.py  # Kafka → MotherDuck upsert bridge
 │   └── dashboard_shards.py            # index + UTC-day shard writer
 ├── src/
-│   ├── kafka_ingest.ipynb             # Structured Streaming notebook
-│   ├── flights_ingest.ipynb           # availableNow Kafka → Delta flights notebook
+│   ├── sql/
+│   │   ├── energy_prices_ingest.sql   # read_kafka + MERGE → energy_prices_realtime
+│   │   ├── crypto_market_ingest.sql   # read_kafka + MERGE → crypto_market_realtime
+│   │   └── flights_positions_ingest.sql  # read_kafka + MERGE → flights_positions
 │   └── energy_realtime/
 │       ├── __init__.py
 │       ├── main.py                    # template CLI entry point
@@ -898,7 +899,9 @@ databricks bundle run energy_kafka_job --target dev
 databricks bundle run flights_kafka_job --target dev
 ```
 
-The bundle builds a wheel with `uv build --wheel`, includes every YAML in `resources/`, and deploys the `energy_kafka_job` with the notebook task from `src/kafka_ingest.ipynb`.
+The bundle builds a wheel with `uv build --wheel`, includes every YAML in `resources/`, and deploys the three ingest jobs as **SQL tasks** that run `src/sql/*.sql` on the SQL warehouse.
+
+The Kafka read is SQL, not a Python notebook, because serverless compute on Free Edition is Unity Catalog shared access mode and the Python Kafka connector rejects SASL credentials there (`UNSUPPORTED_STREAMING_OPTIONS_PERMISSION_ENFORCED`). SQL `read_kafka` resolves `secret()` after the permission check and is supported. See [`docs/kafka-free-tier.md`](docs/kafka-free-tier.md) for the evidence.
 
 Targets:
 
@@ -914,10 +917,13 @@ databricks bundle deploy --target prod
 databricks bundle run energy_kafka_job --target prod
 ```
 
-The notebook expects these Unity Catalog volumes to exist:
+The ingest expects this Unity Catalog volume to exist:
 
-- `/Volumes/workspace/default/energy_realtime/checkpoints`
-- `/Volumes/workspace/default/energy_realtime/aiven_ca.pem`
+- `/Volumes/workspace/default/energy_realtime/aiven_ca.pem` (the Kafka CA bundle)
+
+The retired Python streams also left checkpoint directories under
+`/Volumes/workspace/default/energy_realtime/checkpoints*`; the SQL ingest does
+not read them, and `scripts/reset_kafka_checkpoints.py` clears them.
 
 It also expects a Databricks secret scope named `kafka-scope` with key `aiven-password`. Create them before the first run.
 
@@ -1026,15 +1032,29 @@ serves a 20-second cache instead of the five-minute workflow cadence.
 | Item | Value |
 |---|---|
 | Secret scope | `kafka-scope` |
-| Secret key | `aiven-password` |
-| Kafka bootstrap | Configured in `src/kafka_ingest.ipynb` |
-| Kafka topic | `energy-prices` |
+| Secret key - Kafka host | `kafka-bootstrap` (`host:port`, shared by all three streams) |
+| Secret key - Kafka password | `aiven-password` |
+| Secret key - optional overrides | `kafka-username` (default `avnadmin`), `aiven-ca-pem-path` |
+| Kafka connection code | `src/sql/*.sql` - `read_kafka` with `secret('kafka-scope', ...)` |
+| Kafka topics | `energy-prices`, `crypto-market`, `flights-positions` |
 | Security protocol | `SASL_SSL` |
 | SASL mechanism | `SCRAM-SHA-256` |
 | CA truststore | `/Volumes/workspace/default/energy_realtime/aiven_ca.pem` |
-| Checkpoint | `/Volumes/workspace/default/energy_realtime/checkpoints` |
-| Target table | `energy_prices_realtime` |
-| Trigger | `availableNow` |
+| Checkpoints | none - the SQL ingest is idempotent through its `MERGE` keys (retired stream checkpoints can be cleared with `scripts/reset_kafka_checkpoints.py`) |
+| Target tables | `energy_prices_realtime`, `crypto_market_realtime`, `flights_positions` |
+| Task type | SQL task on warehouse `3d45c676bb1ca38e` (`sql_task`), not a notebook |
+
+The Aiven host is **not** in any file. Replacing the service (for example
+moving to the free tier) is one secret update:
+
+```bash
+databricks secrets put-secret kafka-scope kafka-bootstrap   # host:port
+databricks secrets put-secret kafka-scope aiven-password
+```
+
+Then follow [`docs/kafka-free-tier.md`](docs/kafka-free-tier.md) and confirm with
+`python scripts/preflight_kafka.py`. Captured evidence for these changes is in
+[`docs/kafka-free-tier-proof.md`](docs/kafka-free-tier-proof.md).
 
 ### Exporter environment
 
@@ -1120,7 +1140,11 @@ The dashboard is a single static page. All state lives in the browser and, when 
 | Producer logs `Unknown zone` | Zone code not in `ZONE_REGISTRY` | Use a code from `--list-zones` or add one `ZoneConfig` line |
 | Producer logs `skipping to keep the EUR/MWh contract` | Elecz returned a non-EUR zone | Expected for non-DE Elecz zones; leave it disabled or add conversion |
 | Producer logs `Elecz response format unexpected` | Upstream response changed | Inspect the response and update the field mapping |
-| Kafka send error / TLS failure | CA file missing or password wrong | Recreate `aiven_ca.pem`; verify `KAFKA_PASSWORD` |
+| Kafka send error / TLS failure | CA file missing or password wrong | Recreate `aiven_ca.pem`; verify `KAFKA_PASSWORD`; run `python scripts/preflight_kafka.py` to find the broken layer |
+| `Failed to create new KafkaAdminClient SQLSTATE: XXKST` | Host dead, CA unreadable, bad password or missing topic - Spark reports all four the same way | Run `python scripts/preflight_kafka.py`. The notebook itself now fails with its own message (`Cannot read secret kafka-scope/kafka-bootstrap`, `Kafka CA bundle not found at ...`) before Spark is involved |
+| `Cannot read secret kafka-scope/kafka-bootstrap` | The Aiven service was recreated and the host was never stored | `databricks secrets put-secret kafka-scope kafka-bootstrap` with the new `host:port` |
+| Job succeeds but writes 0 rows | Checkpoint offsets come from an older service | `python scripts/reset_kafka_checkpoints.py --force`, with the streams stopped |
+| Job fails with `INTERNAL_ERROR`, no traceback | Free Edition fair-use quota: compute is shut down for the rest of the day | Wait for the reset; keep the cadence in `.github/workflows/*` and the timeouts in `resources/*.yml` so the quota is not spent on runs that start tasks they do not need |
 | Databricks job fails immediately | Secret scope or volume missing | Create `kafka-scope` and the Unity Catalog volumes |
 | Exporter exits `2` | Missing `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, or `DATABRICKS_WAREHOUSE_ID` | Set the secret/variable; rerun |
 | Exporter returns `401` / `403` | Expired or under-scoped token | Rotate the token; confirm warehouse access |
@@ -1143,6 +1167,20 @@ The dashboard is a single static page. All state lives in the browser and, when 
 5. Update the GitHub secret `DATABRICKS_TOKEN`.
 6. Run both workflows manually and confirm fresh rows and a new snapshot.
 
+### Replacing the Kafka service (for example onto the free tier)
+
+1. Create the new service, copy its **Service URI** host:port.
+2. `databricks secrets put-secret kafka-scope kafka-bootstrap` and
+   `... aiven-password`.
+3. Update the GitHub secrets `KAFKA_BOOTSTRAP`, `KAFKA_PASSWORD`, `KAFKA_CA_PEM`.
+4. `databricks fs cp aiven_ca.pem dbfs:/Volumes/workspace/default/energy_realtime/aiven_ca.pem`
+5. `python scripts/create_kafka_topics.py` (2 partitions, 3-day retention).
+6. `python scripts/preflight_kafka.py` (DNS, TCP, TLS, SASL, topics, budget).
+7. `python scripts/reset_kafka_checkpoints.py --force`, with nothing running.
+8. `databricks bundle deploy --target prod` and run the jobs once.
+
+Full runbook: [`docs/kafka-free-tier.md`](docs/kafka-free-tier.md).
+
 ### Cost and limits
 
 - **GitHub Actions**: free minutes depend on the repository plan; the producer runs for a few minutes every 30 minutes.
@@ -1160,7 +1198,7 @@ The dashboard is a single static page. All state lives in the browser and, when 
 VoltScope is designed so the public artifact contains no credentials.
 
 - **No token in the browser.** The dashboard fetches a static JSON file. The Databricks token exists only in GitHub Actions secrets.
-- **No password in the notebook.** The Kafka password is read at runtime from the Databricks secret scope.
+- **No credential in source.** The Kafka password is resolved by `read_kafka` via `secret()` at query time on the SQL warehouse.
 - **Public AEMO feed.** NEMWeb prices require no API key; the optional ENTSO-E key lives only in GitHub Actions secrets and the browser never sees it.
 - **No secrets in git.** The repository ignores `.databricks/`, local bundle state, and Python build output. `aiven_ca.pem`, tokens, and passwords must never be committed.
 - **Identifier validation.** The exporter rejects table names that do not match `[A-Za-z0-9_.\-]+` before quoting them.
@@ -1313,10 +1351,12 @@ The production target deploys one copy under `/Workspace/Users/ajaysin840@gmail.
 
 ### First-run checklist
 
-- [ ] Kafka topic `energy-prices` exists.
+- [ ] Kafka topics `energy-prices`, `crypto-market`, `flights-positions` exist with 2 partitions and 3-day retention (`scripts/create_kafka_topics.py`).
+- [ ] `python scripts/preflight_kafka.py` passes every layer.
 - [ ] `aiven_ca.pem` exists in the Unity Catalog volume.
 - [ ] Checkpoint volume exists.
-- [ ] Databricks secret `kafka-scope/aiven-password` exists.
+- [ ] Databricks secrets `kafka-scope/kafka-bootstrap` and `kafka-scope/aiven-password` exist.
+- [ ] Checkpoints were reset after the service change (`scripts/reset_kafka_checkpoints.py --force`).
 - [ ] SQL warehouse id is stored in `DATABRICKS_WAREHOUSE_ID`.
 - [ ] `DATABRICKS_HOST` and `DATABRICKS_TOKEN` are stored as secrets.
 - [ ] The Databricks job runs successfully once.

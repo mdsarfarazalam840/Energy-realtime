@@ -132,39 +132,42 @@ def load_snapshot(path: str) -> dict[str, Any]:
 def build_producer():
     from confluent_kafka import Producer
 
-    return Producer(
-        {
-            "bootstrap.servers": os.environ["KAFKA_BOOTSTRAP"],
-            "security.protocol": "SASL_SSL",
-            "sasl.mechanism": "SCRAM-SHA-256",
-            "sasl.username": env_str("KAFKA_USERNAME") or "avnadmin",
-            "sasl.password": os.environ["KAFKA_PASSWORD"],
-            "ssl.ca.location": env_str("KAFKA_CA_LOCATION") or "aiven_ca.pem",
-            "client.id": "voltscope-flights-producer",
-            "message.timeout.ms": 30000,
-        }
-    )
+    from voltscope_kafka import producer_settings
+
+    return Producer(producer_settings("voltscope-flights-producer"))
 
 
 def produce(messages: list[dict[str, Any]], topic: str, dry_run: bool) -> int:
+    from voltscope_kafka import compact_json, report_throughput
+
     if dry_run:
+        total = 0
         for message in messages:
-            print(f"Dry: {json.dumps(message)}")
-        print(f"Dry run: {len(messages)} flight message(s); nothing produced to Kafka.")
+            payload = compact_json(message)
+            total += len(payload)
+            print(f"Dry: {payload.decode('utf-8')}")
+        print(
+            f"Dry run: {len(messages)} flight message(s), {total / 1024:.1f} KiB "
+            f"(avg {total / max(len(messages), 1):.0f} B); nothing produced to Kafka."
+        )
         return 0
 
+    import time
+
     producer = build_producer()
+    started = time.monotonic()
+    produced_bytes = 0
     for message in messages:
-        producer.produce(
-            topic,
-            value=json.dumps(message, separators=(",", ":")).encode("utf-8"),
-            key=message["icao24"].encode("utf-8"),
-        )
+        key = message["icao24"].encode("utf-8")
+        payload = compact_json(message)
+        produced_bytes += len(payload) + len(key)
+        producer.produce(topic, value=payload, key=key)
         producer.poll(0)
     undelivered = producer.flush(30)
     if undelivered:
         print(f"Kafka flush ended with {undelivered} message(s) undelivered.")
         return 1
+    report_throughput(produced_bytes, time.monotonic() - started, len(messages))
     print(f"Produced {len(messages)} flight message(s) to {topic}.")
     return 0
 

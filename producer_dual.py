@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import csv
 import io
-import json
 import math
 import os
 import re
@@ -288,19 +287,25 @@ def fetch_entsoe_zone(client: Any, zone: str, lookback_hours: int) -> dict[str, 
 def build_producer():
     from confluent_kafka import Producer
 
-    return Producer({
-        "bootstrap.servers": os.environ["KAFKA_BOOTSTRAP"],
-        "security.protocol": "SASL_SSL",
-        "sasl.mechanism": "SCRAM-SHA-256",
-        "sasl.username": os.environ.get("KAFKA_USERNAME", "avnadmin"),
-        "sasl.password": os.environ["KAFKA_PASSWORD"],
-        "ssl.ca.location": os.environ.get("KAFKA_CA_LOCATION", "aiven_ca.pem"),
-    })
+    from voltscope_kafka import producer_settings
+
+    return Producer(producer_settings("voltscope-energy-producer"))
 
 
-def send_to_kafka(producer: Any, message: dict[str, Any]) -> None:
-    producer.produce(TOPIC, json.dumps(message).encode("utf-8"))
+def send_to_kafka(producer: Any, message: dict[str, Any]) -> int:
+    """Produce one price message, keyed by zone.
+
+    Keying by zone keeps every reading for one market on one partition, so the
+    ingest sees that market's prices in order, and the two free-tier partitions
+    stay balanced across zones.
+    """
+    from voltscope_kafka import compact_json
+
+    payload = compact_json(message)
+    key = str(message.get("zone") or "unknown").encode("utf-8")
+    producer.produce(TOPIC, value=payload, key=key)
     producer.poll(0)
+    return len(payload) + len(key)
 
 
 def run(zones_elecz: list[str], zones_entsoe: list[str], zones_aemo: list[str], lookback_hours: int, dry_run: bool) -> int:
@@ -342,18 +347,31 @@ def run(zones_elecz: list[str], zones_entsoe: list[str], zones_aemo: list[str], 
         return 1
 
     if dry_run:
+        from voltscope_kafka import compact_json
+
+        total = sum(len(compact_json(message)) for message in messages)
         for message in messages:
-            print(f"Dry: {json.dumps(message)}")
-        print(f"Dry run: {len(messages)} message(s); nothing produced to Kafka.")
+            print(f"Dry: {compact_json(message).decode('utf-8')}")
+        print(
+            f"Dry run: {len(messages)} message(s), {total / 1024:.1f} KiB; "
+            "nothing produced to Kafka."
+        )
         return 0
 
+    import time
+
+    from voltscope_kafka import report_throughput
+
     producer = build_producer()
+    started = time.monotonic()
+    produced_bytes = 0
     for message in messages:
-        send_to_kafka(producer, message)
+        produced_bytes += send_to_kafka(producer, message)
     undelivered = producer.flush(30)
     if undelivered:
         print(f"Kafka flush ended with {undelivered} message(s) undelivered.")
         return 1
+    report_throughput(produced_bytes, time.monotonic() - started, len(messages))
     print(f"Produced {len(messages)} message(s) to {TOPIC}; {failures} feed failure(s).")
     return 0
 

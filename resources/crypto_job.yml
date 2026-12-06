@@ -1,0 +1,27 @@
+# CoinGecko crypto market ingest.
+#
+# SQL task for the same reason as energy_job.yml: Python Kafka auth is rejected
+# on shared (serverless) compute, SQL `read_kafka` + `secret()` is supported.
+#
+# Its own job so the crypto cadence does not drag the 5-minute energy lane with
+# it. ~119 messages per producer run, about 1% of the 250 KiB/s free-tier budget.
+resources:
+  jobs:
+    crypto_kafka_job:
+      name: crypto_kafka_job
+
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      timeout_seconds: 1800
+      performance_target: STANDARD
+
+      tasks:
+        - task_key: crypto_market_ingest
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/crypto_market_ingest.sql
+          timeout_seconds: 1500
+          max_retries: 2
+          min_retry_interval_millis: 30000

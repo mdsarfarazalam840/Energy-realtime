@@ -2,7 +2,11 @@ name: Crypto Market Data to Kafka
 
 on:
   schedule:
-    - cron: '*/5 * * * *'   # every 5 minutes: near-realtime CoinGecko poll
+    # Every 15 minutes, not 5. CoinGecko rades move on a minute scale, but each
+    # trigger costs a serverless task start, and Free Edition shuts compute down
+    # for the whole day once its fair-use quota runs out. 15 minutes is a third
+    # of the quota for a 3x coarser crypto tick.
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       coins:
@@ -29,7 +33,6 @@ env:
   DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
   DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
   DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
-  DATABRICKS_CRYPTO_JOB_ID: ${{ vars.DATABRICKS_CRYPTO_JOB_ID || '561415129253500' }}
 
 jobs:
   produce:
@@ -62,33 +65,13 @@ jobs:
 
       - name: Trigger Databricks crypto ingest job
         if: success()
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        # --wait so a broken run fails this workflow instead of passing silently.
         run: |
-          set -euo pipefail
-          HOST="${DATABRICKS_HOST}"
-          case "$HOST" in
-            https://*) ;;
-            http://*) HOST="https://${HOST#http://}" ;;
-            *) HOST="https://${HOST}" ;;
-          esac
-          HOST="${HOST%/}"
-
-          response=$(curl -sS -w $'\n%{http_code}' -X POST "${HOST}/api/2.1/jobs/run-now" \
-            -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "{\"job_id\": ${DATABRICKS_CRYPTO_JOB_ID}}" || true)
-          code="${response##*$'\n'}"
-          body="${response%$'\n'*}"
-          case "${code}" in [0-9][0-9][0-9]) ;; *) code="000" ;; esac
-
-          if [ "${code}" -lt 200 ] || [ "${code}" -ge 300 ]; then
-            echo "::error::Databricks run-now failed (HTTP ${code}): ${body}"
-            case "${code}" in
-              401|403)
-                echo "::error::DATABRICKS_TOKEN is invalid or expired. Create a new personal access token in the Databricks workspace and update the GitHub secret." ;;
-              404)
-                echo "::error::Job ID ${DATABRICKS_CRYPTO_JOB_ID} was not found in this workspace. Check DATABRICKS_HOST or set the DATABRICKS_CRYPTO_JOB_ID repository variable." ;;
-            esac
-            exit 1
-          fi
-          echo "Triggered Databricks crypto ingest job."
-          echo "${body}"
+          python scripts/trigger_databricks_job.py \
+            --job-name crypto_kafka_job \
+            --skip-if-running \
+            --wait \
+            --max-wait-seconds 420
