@@ -5,6 +5,9 @@ on:
     - cron: '*/5 * * * *'   # every 5 minutes: fresh crypto tail for the dashboard
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
   DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
   DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
@@ -33,23 +36,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests==2.32.3
       
-      - name: Ensure Databricks warehouse is running
-        uses: ./.github/actions/ensure-databricks-warehouse
-        with:
-          host: ${{ secrets.DATABRICKS_HOST }}
-          token: ${{ secrets.DATABRICKS_TOKEN }}
-          warehouse_id: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
-          timeout_seconds: "300"     # 5-min cron can't wait 10 minutes
-
-      - name: Export crypto live tail from Databricks
-        run: |
-          python scripts/export_live_crypto.py \
-            --out "${CRYPTO_LIVE_OUT}" \
-            --window-minutes "${CRYPTO_LIVE_WINDOW_MINUTES}" \
-            --max-rows "${CRYPTO_LIVE_MAX_ROWS}" \
-            --max-wait "${CRYPTO_LIVE_MAX_WAIT}"
-
-
+      # No warehouse pre-start step: on Free Edition the workspace has a
+      # serverless SQL warehouse, and the Statement Execution API starts it on
+      # the first query. The old "ensure warehouse" call only added a 10-minute
+      # wait when DATABRICKS_TOKEN was invalid.
       - name: Export crypto live tail from Databricks
         run: |
           python scripts/export_live_crypto.py \
