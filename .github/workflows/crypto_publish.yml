@@ -39,6 +39,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests==2.32.3
 
+      # No warehouse pre-start step: the Free Edition serverless warehouse is
+      # started by the Statement Execution API on the first query.
       - name: Export crypto snapshot from Databricks
         run: |
           python scripts/export_crypto_data.py \

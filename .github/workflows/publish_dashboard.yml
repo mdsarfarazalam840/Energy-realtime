@@ -48,6 +48,8 @@ jobs:
       - name: Install exporter dependency
         run: pip install "requests==2.32.3"
 
+      # No warehouse pre-start step: the Free Edition serverless warehouse is
+      # started by the Statement Execution API on the first query.
       - name: Verify configuration
         run: |
           set -euo pipefail
