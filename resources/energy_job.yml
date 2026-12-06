@@ -1,11 +1,40 @@
+# Energy price ingest: AEMO 5-min dispatch, ENTSO-E day-ahead, Elecz spot.
+#
+# The task is a SQL task, not a notebook task, on purpose. Serverless compute on
+# Free Edition is Unity Catalog *shared* access mode, and there the Python Kafka
+# connector rejects SASL credentials outright:
+#
+#   [UNSUPPORTED_STREAMING_OPTIONS_PERMISSION_ENFORCED] Streaming options
+#   kafka.sasl.password, kafka.sasl.username are not supported for data source
+#   kafka on a shared cluster. SQLSTATE: 0A000
+#
+# The SQL `read_kafka` table function resolves `secret()` after the permission
+# check and is supported on shared compute. Running it on the SQL warehouse also
+# costs no serverless *job* compute, which matters on a quota-limited account.
 resources:
   jobs:
     energy_kafka_job:
       name: energy_kafka_job
+
+      # One job, one table. Two overlapping runs would MERGE the same window
+      # twice - harmless thanks to the merge keys, but pure wasted quota.
+      max_concurrent_runs: 1
+      # Queue a trigger instead of failing it while a run is in flight.
+      queue:
+        enabled: true
+      # A run that cannot make progress should die in 30 minutes, not hold
+      # quota until the next day's reset.
+      timeout_seconds: 1800
+      # Job-level `max_retries` / `retry_on_timeout` are rejected by this CLI's
+      # bundle schema, so retries live on the task.
+      performance_target: STANDARD
+
       tasks:
-      - task_key: kafka_streaming
-        notebook_task:
-          notebook_path: ../src/kafka_ingest.ipynb
-      - task_key: crypto_streaming
-        notebook_task:
-          notebook_path: ../src/crypto_ingest.ipynb
+        - task_key: energy_price_ingest
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/energy_prices_ingest.sql
+          timeout_seconds: 1500
+          max_retries: 2
+          min_retry_interval_millis: 30000

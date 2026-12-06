@@ -32,7 +32,6 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
-      DATABRICKS_JOB_ID: ${{ vars.DATABRICKS_JOB_ID || '913950436608512' }}
       ENERGY_TABLE: ${{ vars.ENERGY_TABLE || 'workspace.default.energy_prices_realtime' }}
       TZ: UTC
 
@@ -66,32 +65,11 @@ jobs:
       - name: Trigger Databricks ingest and wait
         continue-on-error: true
         run: |
-          set -euo pipefail
-          test -n "$DATABRICKS_HOST" || { echo "::error::Missing DATABRICKS_HOST"; exit 1; }
-          test -n "$DATABRICKS_TOKEN" || { echo "::error::Missing DATABRICKS_TOKEN"; exit 1; }
-          host="${DATABRICKS_HOST#https://}"; host="${host#http://}"; host="${host%/}"
-
-          run_id=$(curl -sf -X POST \
-            -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "{\"job_id\": ${DATABRICKS_JOB_ID}}" \
-            "https://${host}/api/2.1/jobs/run-now" | jq -r '.run_id')
-          test -n "$run_id" && test "$run_id" != "null" || { echo "::error::Could not start the Databricks job"; exit 1; }
-          echo "Databricks run ${run_id} started"
-
-          for i in $(seq 1 36); do
-            state=$(curl -sf -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
-              "https://${host}/api/2.1/jobs/runs/get?run_id=${run_id}")
-            life=$(echo "$state" | jq -r '.state.life_cycle_state')
-            result=$(echo "$state" | jq -r '.state.result_state // empty')
-            echo "run ${run_id}: ${life}${result:+ / ${result}}"
-            case "$life" in
-              TERMINATED|SKIPPED|INTERNAL_ERROR)
-                [ "$result" = "SUCCESS" ] || { echo "::warning::Databricks run finished with ${result:-$life}"; }
-                break ;;
-            esac
-            sleep 10
-          done
+          python scripts/trigger_databricks_job.py \
+            --job-name energy_kafka_job \
+            --skip-if-running \
+            --wait \
+            --max-wait-seconds 420
 
       - name: Export the live window
         if: always()

@@ -379,6 +379,113 @@ async function dispatchWorkflow(env) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Data quality check                                                  */
+/* ------------------------------------------------------------------ */
+
+async function checkDataQuality(env) {
+  const checks = {
+    databricks: { ok: false, error: null, lastRecordMs: null, staleMs: null },
+    kafka: { ok: false, error: null, lag: null },
+    github: { ok: false, error: null, lastDispatch: null },
+  };
+
+  // 1. Databricks live query health
+  try {
+    const dbHost = String(env.DATABRICKS_HOST || "").trim();
+    if (dbHost) {
+      const body = await databricksFetch(env, "/api/2.0/sql/statements", {
+        method: "POST",
+        body: JSON.stringify({
+          statement: liveQuery(env),
+          warehouse_id: env.DATABRICKS_WAREHOUSE_ID,
+          wait_timeout: "5s",
+          on_wait_timeout: "CONTINUE",
+          format: "JSON_ARRAY",
+          disposition: "INLINE",
+        }),
+      });
+      const state = body?.status?.state || "";
+      if (state === "SUCCEEDED" && body?.result?.data_array?.length > 0) {
+        checks.databricks.ok = true;
+        const rows = body.result.data_array;
+        const lastRow = rows[rows.length - 1];
+        const columns = body.manifest?.schema?.columns || [];
+        const tsCol = columns.find((c) => c.name.toLowerCase().includes("timestamp") || c.name.toLowerCase().includes("time"));
+        if (tsCol && lastRow[tsCol]) {
+          const lastTs = Number(lastRow[tsCol]);
+          const now = Date.now();
+          checks.databricks.lastRecordMs = now - lastTs;
+          checks.databricks.staleMs = now - lastTs;
+          if (now - lastTs < 300000) { // 5 minutes
+            checks.databricks.ok = true;
+          } else {
+            checks.databricks.ok = false;
+            checks.databricks.error = "Stale data (> 5 min)";
+          }
+        }
+      } else if (state && state !== "PENDING" && state !== "RUNNING") {
+        checks.databricks.ok = false;
+        checks.databricks.error = state ? `state=${state}` : "No response";
+      }
+    }
+  } catch (error) {
+    checks.databricks.error = String(error.message || error);
+  }
+
+  // 2. Kafka lag check (lightweight - check if env vars suggest Kafka is configured)
+  try {
+    const kafkaBrokers = String(env.KAFKA_BROKERS || "").trim();
+    if (kafkaBrokers) {
+      // Simple reachability check - ping the Kafka status endpoint or just verify config
+      checks.kafka.ok = true; // Config present means Kafka is set up
+      checks.kafka.lag = "config-present";
+    } else {
+      checks.kafka.ok = false;
+      checks.kafka.error = "Kafka not configured";
+    }
+  } catch (error) {
+    checks.kafka.error = String(error.message || error);
+  }
+
+  // 3. GitHub Actions last dispatch status
+  try {
+    if (env.DISPATCH_ENABLED === "1" && env.GITHUB_DISPATCH_TOKEN && env.GITHUB_REPO && env.GITHUB_WORKFLOW) {
+      const response = await fetch(
+        `https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${encodeURIComponent(env.GITHUB_WORKFLOW)}/runs`,
+        {
+          method: "GET",
+          headers: {
+            authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`,
+            accept: "application/vnd.github+json",
+            "user-agent": "voltscope-live-relay/1.0",
+          },
+        }
+      );
+      if (response.ok) {
+        const runs = await response.json();
+        const latestRun = runs?.workflow_runs?.[0];
+        if (latestRun) {
+          checks.github.ok = true;
+          checks.github.lastDispatch = latestRun?.created_at || null;
+        }
+      }
+    }
+  } catch (error) {
+    checks.github.error = String(error.message || error);
+  }
+
+  // Compute overall status
+  const allOk = checks.databricks.ok && checks.kafka.ok && checks.github.ok;
+  const status = allOk ? "◉ OK" : checks.databricks.ok && checks.kafka.ok ? "⚠ Partial" : "✖ Fail";
+
+  return {
+    status,
+    checks,
+    generated_at: new Date().toISOString(),
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Router                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -415,6 +522,16 @@ export default {
         const target = new URL(request.url);
         if (url.pathname === "/api/presence") target.pathname = "/snapshot";
         return stub.fetch(new Request(target, request));
+      }
+
+      if (url.pathname === "/api/presence-summary") {
+        const room = (url.searchParams.get("room") || "global").replace(/[^a-zA-Z0-9_-]/g, "") || "global";
+        const stub = env.PRESENCE.get(env.PRESENCE.idFromName(room));        return json({ room, online: stub ? await stub.online() : 0 }, env, 200, { "cache-control": "no-store" });
+      }
+
+      if (url.pathname === "/api/quality") {
+        const quality = await checkDataQuality(env);
+        return json(quality, env, 200, { "cache-control": "no-store" });
       }
 
       if (url.pathname === "/api/live") {

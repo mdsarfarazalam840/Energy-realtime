@@ -19,6 +19,26 @@ variables:
   schema:
     description: The schema to use
 
+  # --- Kafka wiring -------------------------------------------------------
+  # The Aiven bootstrap host lives in the `kafka-scope` secret scope, so a new
+  # free-tier service means updating one secret, not three notebooks. These
+  # variables exist only to pin a value per target when you want the bundle to
+  # own it instead. Empty string = "read the secret".
+  kafka_bootstrap:
+    description: Optional Kafka bootstrap override (host:port). Empty means use kafka-scope/kafka-bootstrap.
+    default: ""
+  kafka_ca_path:
+    description: Path to the Aiven CA bundle on a Unity Catalog volume.
+    default: /Volumes/workspace/default/energy_realtime/aiven_ca.pem
+  checkpoint_root:
+    description: Directory under which every stream checkpoint lives.
+    default: /Volumes/workspace/default/energy_realtime
+  warehouse_id:
+    description: >
+      SQL warehouse the ingest tasks run on. The Kafka read is SQL because
+      Python Kafka SASL credentials are rejected on shared (serverless) compute.
+    default: 3d45c676bb1ca38e
+
 targets:
   dev:
     # The default target uses 'mode: development' to create a development copy.
@@ -29,18 +49,26 @@ targets:
     default: true
     workspace:
       host: https://dbc-8344e144-87d0.cloud.databricks.com
+      # Pinned so `databricks bundle ...` never stops on the
+      # "multiple profiles matched: DEFAULT, DEV" error.
+      profile: DEFAULT
     variables:
       catalog: workspace
       schema: ${workspace.current_user.short_name}
+      kafka_ca_path: /Volumes/workspace/default/energy_realtime/aiven_ca.pem
+      checkpoint_root: /Volumes/workspace/default/energy_realtime
   prod:
     mode: production
     workspace:
       host: https://dbc-8344e144-87d0.cloud.databricks.com
+      profile: DEFAULT
       # We explicitly deploy to /Workspace/Users/ajaysin840@gmail.com to make sure we only have a single copy.
       root_path: /Workspace/Users/ajaysin840@gmail.com/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: workspace
       schema: prod
+      kafka_ca_path: /Volumes/workspace/default/energy_realtime/aiven_ca.pem
+      checkpoint_root: /Volumes/workspace/default/energy_realtime
     permissions:
       - user_name: ajaysin840@gmail.com
         level: CAN_MANAGE

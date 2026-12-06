@@ -31,12 +31,12 @@
       </div>
 
       <div class="topbar-actions">
-        <a class="chip-link" href="crypto.html" title="Open the crypto dashboard">Crypto</a>
-        <a class="chip-link" href="finance.html" title="Open the SEC EDGAR finance dashboard">Finance</a>
-        <a class="chip-link" href="tech.html" title="Open the Hacker News tech pulse">Tech</a>
+        <a class="chip-link" href="crypto.html" title="Open the crypto dashboard">Crypto <span class="chip-badge" id="badge-crypto">--</span></a>
+        <a class="chip-link" href="finance.html" title="Open the SEC EDGAR finance dashboard">Finance <span class="chip-badge" id="badge-finance">--</span></a>
+        <a class="chip-link" href="tech.html" title="Open the Hacker News tech pulse">Tech <span class="chip-badge" id="badge-tech">--</span></a>
         <a class="chip-link" href="ai.html" title="Open the AI &amp; Tech Trends dashboard">AI &amp; Trends</a>
-        <a class="chip-link" href="space.html" title="Open the NASA APOD space observatory">Space</a>
-        <a class="chip-link" href="flights.html" title="Open the adsb.lol flight globe">Flights</a>
+        <a class="chip-link" href="space.html" title="Open the NASA APOD space observatory">Space <span class="chip-badge" id="badge-space">--</span></a>
+        <a class="chip-link" href="flights.html" title="Open the adsb.lol flight globe">Flights <span class="chip-badge" id="badge-flights">--</span></a>
         <a class="chip-link" href="news.html" title="Open the Global News &amp; Culture dashboard">News &amp; Culture</a>
         <div class="chip-live" id="live-chip" hidden title="People viewing right now">
           <span class="live-dot" aria-hidden="true"></span><span id="live-chip-text">— live</span>
@@ -346,6 +346,38 @@
       var sub = document.getElementById('boot-sub');
       if (sub) sub.textContent = 'Dashboard assets did not load. Check the console and reload.';
     }, 15000);
+
+    // --- Per-page presence badges ---
+    const badgeMap = {
+      crypto: document.getElementById('badge-crypto'),
+      finance: document.getElementById('badge-finance'),
+      tech: document.getElementById('badge-tech'),
+      ai: document.getElementById('badge-ai'),
+      space: document.getElementById('badge-space'),
+      flights: document.getElementById('badge-flights'),
+      news: document.getElementById('badge-news'),
+    };
+    function updatePageBadges() {
+      const pages = Object.keys(badgeMap);
+      pages.forEach(page => {
+        fetch(`/api/presence-summary?room=${page}`)
+          .then(function (response) {
+            return response.json();
+          })
+          .then(function (data) {
+            if (badgeMap[page]) {
+              badgeMap[page].textContent = `${data.online} online`;
+            }
+          })
+          .catch(function (error) {
+            console.warn('Presence badge failed for', page, ':', error);
+            if (badgeMap[page]) badgeMap[page].textContent = '--';
+          });
+      });
+    }
+    // Initial load and then every 15s
+    updatePageBadges();
+    setInterval(updatePageBadges, 15000);
   </script>
 </body>
 </html>

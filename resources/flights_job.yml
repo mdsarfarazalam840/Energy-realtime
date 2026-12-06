@@ -1,8 +1,28 @@
+# adsb.lol flights ingest (ODbL 1.0).
+#
+# SQL task, same reason as energy_job.yml: Python Kafka auth is rejected on
+# shared (serverless) compute.
+#
+# The producer runs seven times a day and the trigger is skipped when
+# FLIGHTS_TRIGGER_DATABRICKS is "false", so this is the least quota-hungry job.
+# It is still guarded so a stuck run cannot hold a slot.
 resources:
   jobs:
     flights_kafka_job:
       name: flights_kafka_job
+
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      timeout_seconds: 3600
+      performance_target: STANDARD
+
       tasks:
-      - task_key: flights_streaming
-        notebook_task:
-          notebook_path: ../src/flights_ingest.ipynb
+        - task_key: flights_positions_ingest
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/flights_positions_ingest.sql
+          timeout_seconds: 3000
+          max_retries: 2
+          min_retry_interval_millis: 60000

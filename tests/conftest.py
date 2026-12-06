@@ -1,37 +1,57 @@
-"""This file configures pytest, initializes Databricks Connect, and provides fixtures for Spark and loading test data."""
+"""This file configures pytest, initializes Databricks Connect, and provides fixtures for Spark and loading test data.
 
-import os, sys, pathlib
+Databricks Connect is optional. Pure-Python unit tests (Kafka producer settings,
+the free-tier topic plan, the ingest notebook contracts) run with a bare pytest
+and cost no serverless quota. Tests that ask for the `spark` or `load_fixture`
+fixtures are skipped with a clear message when Databricks Connect is missing.
+"""
+
+import csv
+import json
+import os
+import pathlib
+import sys
 from contextlib import contextmanager
 
+import pytest
 
+_SPARK_IMPORT_ERROR: str | None = None
 try:
     from databricks.connect import DatabricksSession
     from databricks.sdk import WorkspaceClient
-    from pyspark.sql import SparkSession
-    import pytest
-    import json
-    import csv
-    import os
-except ImportError:
-    raise ImportError(
-        "Test dependencies not found.\n\nRun tests using 'uv run pytest'. See http://docs.astral.sh/uv to learn more about uv."
+except ImportError as exc:  # pragma: no cover - environment dependent
+    _SPARK_IMPORT_ERROR = (
+        f"Databricks Connect is not installed ({exc}). Install it with "
+        "'pip install databricks-connect' or run 'uv run pytest'."
     )
 
 
+def _require_spark_support() -> None:
+    if _SPARK_IMPORT_ERROR:
+        pytest.skip(_SPARK_IMPORT_ERROR, allow_module_level=False)
+
+
 @pytest.fixture()
-def spark() -> SparkSession:
+def spark():
     """Provide a SparkSession fixture for tests.
+
+    The session is created here, not in `pytest_configure`, on purpose: on
+    Databricks Free Edition every serverless session start spends fair-use
+    quota, and a plain unit-test run should not need a cluster at all.
 
     Minimal example:
         def test_uses_spark(spark):
             df = spark.createDataFrame([(1,)], ["x"])
             assert df.count() == 1
     """
-    return DatabricksSession.builder.getOrCreate()
+    _require_spark_support()
+    _enable_fallback_compute()
+    session = DatabricksSession.builder.getOrCreate()
+    return session
 
 
 @pytest.fixture()
-def load_fixture(spark: SparkSession):
+def load_fixture(spark):
     """Provide a callable to load JSON or CSV from fixtures/ directory.
 
     Example usage:
@@ -42,6 +62,7 @@ def load_fixture(spark: SparkSession):
     """
 
     def _loader(filename: str):
+        _require_spark_support()
         path = pathlib.Path(__file__).parent.parent / "fixtures" / filename
         suffix = path.suffix.lower()
         if suffix == ".json":
@@ -58,6 +79,7 @@ def load_fixture(spark: SparkSession):
 
 def _enable_fallback_compute():
     """Enable serverless compute if no compute is specified."""
+    _require_spark_support()
     conf = WorkspaceClient().config
     if conf.serverless_compute_id or conf.cluster_id or os.environ.get("SPARK_REMOTE"):
         return
@@ -81,14 +103,8 @@ def _allow_stderr_output(config: pytest.Config):
 
 
 def pytest_configure(config: pytest.Config):
-    """Configure pytest session."""
+    """Register the suite; create compute lazily, only when a test needs it."""
     with _allow_stderr_output(config):
-        _enable_fallback_compute()
-
-        # Initialize Spark session eagerly, so it is available even when
-        # SparkSession.builder.getOrCreate() is used. For DB Connect 15+,
-        # we validate version compatibility with the remote cluster.
-        if hasattr(DatabricksSession.builder, "validateSession"):
-            DatabricksSession.builder.validateSession().getOrCreate()
-        else:
-            DatabricksSession.builder.getOrCreate()
+        # No session is created here. See the `spark` fixture: serverless starts
+        # cost Free Edition quota and a pure-Python test must not trigger one.
+        pass

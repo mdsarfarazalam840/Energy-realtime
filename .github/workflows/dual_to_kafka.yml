@@ -30,10 +30,13 @@ jobs:
           ELECZ_ZONES: ${{ vars.ELECZ_ZONES }}
           ENTSOE_LOOKBACK_HOURS: ${{ vars.ENTSOE_LOOKBACK_HOURS }}
       - name: Trigger Databricks Job
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        # No --wait: the energy ingest is also driven by the 5-minute live lane,
+        # which owns the wait. Here we only need the offsets drained.
         run: |
-          curl -X POST \
-            -H "Authorization: Bearer ${{ secrets.DATABRICKS_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            -d '{"job_id": "913950436608512"}' \
-            https://${{ secrets.DATABRICKS_HOST }}/api/2.1/jobs/run-now
+          python scripts/trigger_databricks_job.py \
+            --job-name energy_kafka_job \
+            --skip-if-running
         
