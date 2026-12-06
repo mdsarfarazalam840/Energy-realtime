@@ -29,6 +29,7 @@ env:
   DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
   DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
   DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+  DATABRICKS_CRYPTO_JOB_ID: ${{ vars.DATABRICKS_CRYPTO_JOB_ID || '561415129253500' }}
 
 jobs:
   produce:
@@ -74,7 +75,7 @@ jobs:
           response=$(curl -sS -w $'\n%{http_code}' -X POST "${HOST}/api/2.1/jobs/run-now" \
             -H "Authorization: Bearer ${DATABRICKS_TOKEN}" \
             -H "Content-Type: application/json" \
-            -d '{"job_id": "913950436608512"}' || true)
+            -d "{\"job_id\": ${DATABRICKS_CRYPTO_JOB_ID}}" || true)
           code="${response##*$'\n'}"
           body="${response%$'\n'*}"
           case "${code}" in [0-9][0-9][0-9]) ;; *) code="000" ;; esac
@@ -85,7 +86,7 @@ jobs:
               401|403)
                 echo "::error::DATABRICKS_TOKEN is invalid or expired. Create a new personal access token in the Databricks workspace and update the GitHub secret." ;;
               404)
-                echo "::error::Job ID 913950436608512 was not found in this workspace. Check DATABRICKS_HOST." ;;
+                echo "::error::Job ID ${DATABRICKS_CRYPTO_JOB_ID} was not found in this workspace. Check DATABRICKS_HOST or set the DATABRICKS_CRYPTO_JOB_ID repository variable." ;;
             esac
             exit 1
           fi
