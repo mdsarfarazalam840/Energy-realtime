@@ -32,7 +32,7 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
-      DATABRICKS_JOB_ID: ${{ vars.DATABRICKS_JOB_ID || '913950436608512' }}
+      DATABRICKS_JOB_ID: ${{ vars.DATABRICKS_JOB_ID || '716897603616518' }}
       ENERGY_TABLE: ${{ vars.ENERGY_TABLE || 'workspace.default.energy_prices_realtime' }}
       TZ: UTC
 
