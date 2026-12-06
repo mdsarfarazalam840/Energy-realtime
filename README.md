@@ -33,6 +33,8 @@ VoltScope collects AEMO five-minute dispatch prices for Australia's five Nationa
 - [Repository layout](#repository-layout)
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
+  - [Discovering the variables yourself](#discovering-the-variables-yourself)
+  - [Adding a new variable (contributor checklist)](#adding-a-new-variable-contributor-checklist)
 - [Dashboard guide](#dashboard-guide)
 - [Operations](#operations)
 - [Security model](#security-model)
@@ -931,147 +933,438 @@ It also expects a Databricks secret scope named `kafka-scope` with key `aiven-pa
 
 ## Configuration
 
-### GitHub Actions secrets
+VoltScope is configured almost entirely through **environment variables**, a
+handful of **Databricks secrets**, and **one static JSON file** the browser
+reads. Every value has a default that works for a fork, and the required ones
+fail loudly instead of publishing a half-filled snapshot.
 
-Set these under **Settings → Secrets and variables → Actions → Secrets**.
+### How configuration reaches the code
 
-| Secret | Used by | Purpose |
-|---|---|---|
-| `KAFKA_BOOTSTRAP` | Producer | Kafka bootstrap servers |
-| `KAFKA_PASSWORD` | Producer | SCRAM password for `avnadmin` |
-| `KAFKA_CA_PEM` | Producer | CA certificate written to `aiven_ca.pem` |
-| `ENTSOE_API_KEY` | Producer | Optional ENTSO-E Transparency API key |
-| `DATABRICKS_HOST` | Producer trigger, exporter | Workspace URL |
-| `DATABRICKS_TOKEN` | Producer trigger, exporter | Databricks personal access token |
-| `MOTHERDUCK_TOKEN` | Flights bridge | MotherDuck access token; the bridge skips when unset |
-
-### GitHub Actions variables
-
-Set these under **Settings → Secrets and variables → Actions → Variables**.
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `DATABRICKS_WAREHOUSE_ID` | none, required | SQL warehouse used by the exporter |
-| `ENERGY_TABLE` | `workspace.default.energy_prices_realtime` | Table queried by the exporter |
-| `AEMO_REGIONS` | `NSW1,QLD1,VIC1,SA1,TAS1` | Comma-separated NEM regions; `all` selects all five |
-| `ENTSOE_ZONES` | 48-zone default | Comma-separated ENTSO-E zones; `all` uses the whole registry |
-| `ELECZ_ZONES` | `DE_LU` | Comma-separated Elecz zones, or `all` |
-| `ENTSOE_LOOKBACK_HOURS` | `48` | Hours of day-ahead history to read |
-| `FLIGHTS_TOPIC` | `flights-positions` | Kafka topic for adsb.lol aircraft messages |
-| `FLIGHTS_DATABRICKS_JOB_ID` | none | Flights ingest job id; the trigger step skips when unset |
-| `MOTHERDUCK_DATABASE` | `flights` | MotherDuck database for the flights bridge |
-| `MOTHERDUCK_TABLE` | `flights_positions` | MotherDuck table for the flights bridge |
-
-### Flights pipeline
-
-The flights pipeline reuses the Kafka and Databricks credentials above and adds
-`MOTHERDUCK_TOKEN`. One adsb.lol fetch feeds the static globe, Kafka
-(`flights-positions`), Databricks (`flights_positions`), and MotherDuck
-(`flights.flights_positions`). The workflow skips the Databricks trigger when
-`FLIGHTS_DATABRICKS_JOB_ID` is unset and skips the bridge when
-`MOTHERDUCK_TOKEN` is unset, so each hop can be enabled on its own. See
-[`docs/flights-pipeline.md`](docs/flights-pipeline.md) for the message contract,
-the setup steps, and the Free Edition egress caveat.
-
-### Realtime layer configuration
-
-The static live lane needs no extra configuration. It reuses `DATABRICKS_HOST`,
-`DATABRICKS_TOKEN`, `DATABRICKS_WAREHOUSE_ID`, and the Kafka secrets.
-
-Optional variables for the fast lane:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `DATABRICKS_JOB_ID` | `716897603616518` | Job triggered by the live lane |
-| `LIVE_WINDOW_MINUTES` | `360` | Minutes of recent readings in `live.json` |
-| `LIVE_MAX_ROWS` | `2000` | Row cap for `live.json` |
-| `LIVE_OUT` | `docs/data/live.json` | Live payload path |
-
-Optional relay (see [`workers/live/README.md`](workers/live/README.md)):
-
-```bash
-cd workers/live
-wrangler kv namespace create LIVE_CACHE
-wrangler secret put DATABRICKS_HOST
-wrangler secret put DATABRICKS_TOKEN
-wrangler secret put DATABRICKS_WAREHOUSE_ID
-wrangler deploy
+```text
+GitHub Actions secret / variable
+        │  (referenced as ${{ secrets.X }} / ${{ vars.X || 'default' }})
+        ▼
+workflow `env:` block
+        │
+        ▼
+process environment  (os.environ / process.env)
+        │
+        ▼
+CLI flag default     (argparse default=<env value>)
+        │
+        ├──► Python producers and exporters
+        └──► a static artifact (docs/data/*.json) for the browser
 ```
 
-Then set the deployed URL in `docs/data/live-config.json`:
+Precedence is **`--flag` > environment variable > built-in default**.
 
-```json
-{ "schema_version": 1, "enabled": true, "relay_url": "https://voltscope-live.<account>.workers.dev", "poll_ms": 12000 }
-```
+Two conventions matter when you read or extend the code:
 
-Leave `live_url` unset to read the newest rows straight from the relay. Set it to
-`data/live.json` when the Worker has no Databricks secrets: presence then comes
-from the relay while the five-minute file keeps the readings fresh.
+- **An unset repository variable arrives as an empty string**, not as missing.
+  Every producer and exporter reads configuration through a small helper
+  (`env_str` / `env` / `env_int`) that treats an empty or whitespace value as
+  unset and falls back to the default. Reuse those helpers instead of reading
+  `os.environ` directly.
+- **Required values are checked before any work is done.** The exporters exit
+  with code `2` and name the missing variable; the producers exit rather than
+  producing a partial payload.
+- **Secrets never reach a published artifact.** Anything the browser needs
+  (URLs, intervals, feature flags) goes into `docs/data/live-config.json`,
+  never a token.
 
-Without a relay URL, the card shows `1 here` and labels it as this tab only.
-With one, presence is shared across every open dashboard. The relay data path
-serves a 20-second cache instead of the five-minute workflow cadence.
+### Quick map of the groups below
 
-### Producer environment
+| Group | Read by | Required to publish? |
+|---|---|---|
+| Shared Kafka settings | every producer, `scripts/preflight_kafka.py`, `scripts/create_kafka_topics.py`, the MotherDuck bridge | yes, to produce |
+| Energy producer | `producer_dual.py` | yes, to produce |
+| Energy exporters | `scripts/export_dashboard_data.py`, `scripts/export_live_data.py` | yes, to export |
+| Job trigger | `scripts/trigger_databricks_job.py` | yes, for the pipeline to run itself |
+| Crypto lane | `producer_crypto.py`, `scripts/export_crypto_data.py`, `scripts/export_live_crypto.py` | optional lane |
+| Flights lane | `producer_flights.py`, `scripts/cache_flights.mjs`, `scripts/bridge_flights_to_motherduck.py` | optional lane |
+| Finance / Tech / Space | `scripts/export_edgar_data.py`, `scripts/cache_apod.mjs`, `scripts/cache_hn.mjs`, `scripts/cache_hf.mjs` | optional lanes |
+| Databricks bundle | `databricks.yml`, `resources/*.yml`, `src/sql/*.sql` | yes, to deploy |
+| Presence relay | `workers/live/` (Cloudflare Worker) | optional |
+| Browser config | `docs/assets/js/*.js`, `docs/data/live-config.json` | optional |
+
+### Shared Kafka settings
+
+Read by `voltscope_kafka.py`, `producer_dual.py`, `producer_crypto.py`,
+`producer_flights.py`, `scripts/preflight_kafka.py`,
+`scripts/create_kafka_topics.py`, and `scripts/bridge_flights_to_motherduck.py`.
+All three topics (`energy-prices`, `crypto-market`, `flights-positions`) use the
+same cluster and the same credentials.
+
+| Variable | Default | Secret? | Purpose |
+|---|---|---|---|
+| `KAFKA_BOOTSTRAP` | none, **required** | yes | `host:port` of the Kafka broker (Aiven service URI) |
+| `KAFKA_PASSWORD` | none, **required** | yes | SCRAM-SHA-256 password for the Kafka user |
+| `KAFKA_USERNAME` | `avnadmin` | no | SCRAM username; only change it if you create a different Aiven user |
+| `KAFKA_CA_LOCATION` | `aiven_ca.pem` | no | Path to the CA bundle used for TLS verification |
+| `KAFKA_COMPRESSION` | `lz4` | no | `compression.type` for producers; raise throughput, lower egress |
+| `KAFKA_CA_PEM` | none | yes | **CI only.** The certificate *contents*; each workflow writes it to `aiven_ca.pem` before producing, so the file is never committed |
+
+`KAFKA_BOOTSTRAP`, `KAFKA_PASSWORD`, `KAFKA_CA_PEM`, `KAFKA_USERNAME`, and
+`KAFKA_COMPRESSION` are all tuning points, not feature switches. Nothing else in
+the pipeline reads them.
+
+### Energy producer (`producer_dual.py`)
+
+Fetches AEMO NEM five-minute dispatch, ENTSO-E day-ahead, and Elecz DE spot, then
+converts everything to EUR/MWh and produces one message per zone.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `AEMO_REGIONS` | Five NEM regions | Public AEMO regions, comma-separated or `all`; no API key required |
-| `ENTSOE_API_KEY` | none | Optional ENTSO-E Transparency API key |
-| `ENTSOE_ZONES` | 48-zone default | Zones to fetch, comma-separated; `all` uses the registry |
-| `ELECZ_ZONES` | `DE_LU` | Elecz zones to fetch; non-EUR prices are skipped |
-| `ENTSOE_LOOKBACK_HOURS` | `48` | Hours of day-ahead history read per zone |
-| `KAFKA_BOOTSTRAP` | none, required | Kafka bootstrap servers |
-| `KAFKA_PASSWORD` | none, required | SCRAM password |
-| `KAFKA_USERNAME` | `avnadmin` | SCRAM username |
-| `KAFKA_CA_LOCATION` | `aiven_ca.pem` | CA bundle path |
-| `ELECZ_ALLOW_NON_EUR` | `0` | Set `1` only if you add currency conversion |
+| `AEMO_REGIONS` | `NSW1,QLD1,VIC1,SA1,TAS1` | AEMO NEM regions to collect, comma-separated, or `all`. No API key needed |
+| `ENTSOE_ZONES` | 48-zone registry | ENTSO-E bidding zones, comma-separated, or `all` |
+| `ELECZ_ZONES` | `DE_LU` | Elecz zones, comma-separated, or `all`. Non-EUR zones are skipped |
+| `ENTSOE_API_KEY` | none | Optional ENTSO-E Transparency API key. Without it, ENTSO-E zones are skipped and AEMO/Elecz still publish |
+| `ENTSOE_LOOKBACK_HOURS` | `48` | Hours of day-ahead history read per zone; day-ahead publishes once a day, so a long lookback keeps a run useful |
 
-### Databricks configuration
+There is no switch for non-EUR Elecz prices: the producer compares against the
+published unit and skips any zone that is not already EUR/MWh, so the contract
+holds without configuration. Adding currency conversion means adding that code
+and the variable that drives it (follow the contributor checklist below).
 
-| Item | Value |
-|---|---|
-| Secret scope | `kafka-scope` |
-| Secret key - Kafka host | `kafka-bootstrap` (`host:port`, shared by all three streams) |
-| Secret key - Kafka password | `aiven-password` |
-| Secret key - optional overrides | `kafka-username` (default `avnadmin`), `aiven-ca-pem-path` |
-| Kafka connection code | `src/sql/*.sql` - `read_kafka` with `secret('kafka-scope', ...)` |
-| Kafka topics | `energy-prices`, `crypto-market`, `flights-positions` |
-| Security protocol | `SASL_SSL` |
-| SASL mechanism | `SCRAM-SHA-256` |
-| CA truststore | `/Volumes/workspace/default/energy_realtime/aiven_ca.pem` |
-| Checkpoints | none - the SQL ingest is idempotent through its `MERGE` keys (retired stream checkpoints can be cleared with `scripts/reset_kafka_checkpoints.py`) |
-| Target tables | `energy_prices_realtime`, `crypto_market_realtime`, `flights_positions` |
-| Task type | SQL task on warehouse `3d45c676bb1ca38e` (`sql_task`), not a notebook |
+Matching CLI flags: `--zone`, `--aemo-regions`, `--entsoe-zones`,
+`--elecz-zones`, `--lookback-hours`, `--live`, `--dry-run`, `--list-zones`.
+`--live` is what the five-minute workflow uses: AEMO dispatch plus Elecz spot,
+skipping ENTSO-E so its quota is not spent every five minutes.
 
-The Aiven host is **not** in any file. Replacing the service (for example
-moving to the free tier) is one secret update:
+### Energy exporters (`scripts/export_dashboard_data.py`, `scripts/export_live_data.py`)
+
+These two turn Delta rows into the static files GitHub Pages serves. They need a
+Databricks token, which exists **only** in Actions secrets and never in the page.
+
+| Variable | Default | Used by | Purpose |
+|---|---|---|---|
+| `DATABRICKS_HOST` | none, **required** | both | Workspace URL; `https://` is added when missing |
+| `DATABRICKS_TOKEN` | none, **required** | both | Bearer token; treat as a secret and rotate it |
+| `DATABRICKS_WAREHOUSE_ID` | none, **required** | both | SQL warehouse that runs the export statement |
+| `ENERGY_TABLE` | `workspace.default.energy_prices_realtime` | both | Fully qualified Delta table; validated against `[A-Za-z0-9_.\-]+` |
+| `ENERGY_WINDOW_DAYS` | `30` | snapshot | History window for `index.json` and the day shards |
+| `ENERGY_MAX_ROWS` | `80000` | snapshot | Hard row cap for the whole window |
+| `ENERGY_WAIT_NEW_DATA` | `0` | snapshot | Seconds to wait for a row newer than the published snapshot (`420` when triggered by a producer run) |
+| `ENERGY_MAX_WAIT` | `240` | both | Maximum seconds a single SQL statement may take |
+| `DASHBOARD_OUT` | `docs/data/energy.json` | snapshot | Output path for the full-window fallback |
+| `LIVE_OUT` | `docs/data/live.json` | live tail | Output path for the five-minute tail |
+| `LIVE_WINDOW_MINUTES` | `360` | live tail | Minutes of recent readings in the tail |
+| `LIVE_MAX_ROWS` | `2000` | live tail | Row cap for the tail |
+| `LIVE_MAX_WAIT` | `60` | live tail | Statement timeout for the small live query |
+
+Matching CLI flags: `--out`, `--table`, `--window-days`, `--window-minutes`,
+`--max-rows`, `--max-wait`, `--wait-new-data`, `--host`, `--token`,
+`--warehouse-id`, `--dry-run`.
+
+`--dry-run` builds and validates the snapshot without writing, so you can check
+the contract without touching git or Pages.
+
+### Databricks job trigger (`scripts/trigger_databricks_job.py`)
+
+Every workflow that needs fresh rows calls this instead of curl-ing the API, so
+retries, `--skip-if-running`, and job-name resolution live in one place.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATABRICKS_HOST` | none, **required** | Workspace URL |
+| `DATABRICKS_TOKEN` | none, **required** | Bearer token |
+| `DATABRICKS_JOB_ID` | none | Optional job id for `--job-id`. Workflows pass `--job-name` instead, which resolves the id from the deployed bundle |
+| `CHECKPOINT_ROOT` | `/Volumes/workspace/default/energy_realtime` | Root scanned by `scripts/reset_kafka_checkpoints.py` |
+| `GITHUB_ACTIONS` | set by the runner | Switches error output to `::error::` annotations |
+
+Prefer `--job-name energy_kafka_job` in workflows: it resolves the deployed job
+id from the bundle, so a re-deploy cannot leave a stale id behind.
+
+### Crypto lane
+
+| Variable | Default | Used by | Purpose |
+|---|---|---|---|
+| `CRYPTO_TOPIC` | `crypto-market` | producer | Kafka topic for CoinGecko market rows |
+| `CRYPTO_COINS` | `100` | producer | Top coins by market cap to fetch (1–100) |
+| `CRYPTO_TRENDING` | `10` (workflow passes `20`) | producer | Trending coins to fetch (0–20) |
+| `CRYPTO_INTERVAL` | `300` | producer | Seconds between loop iterations; `0` means run once |
+| `CRYPTO_TABLE` | `workspace.default.crypto_market_realtime` | both exporters | Delta table |
+| `CRYPTO_OUT` | `docs/data/crypto.json` | snapshot exporter | Output path |
+| `CRYPTO_WINDOW_DAYS` | `7` | snapshot exporter | History window |
+| `CRYPTO_MAX_ROWS` | `20000` | snapshot exporter | Row cap |
+| `CRYPTO_MAX_WAIT` | `240` | snapshot exporter | Statement timeout |
+| `CRYPTO_LIVE_OUT` | `docs/data/live-crypto.json` | live exporter | Output path for the tail |
+| `CRYPTO_LIVE_WINDOW_MINUTES` | `360` | live exporter | Tail window |
+| `CRYPTO_LIVE_MAX_ROWS` | `500` | live exporter | Tail row cap |
+| `CRYPTO_LIVE_MAX_WAIT` | `60` | live exporter | Tail statement timeout |
+
+### Flights lane
+
+One adsb.lol snapshot feeds the static globe, Kafka, Databricks, and MotherDuck.
+Each hop can be switched off on its own.
+
+| Variable | Default | Used by | Purpose |
+|---|---|---|---|
+| `FLIGHTS_TOPIC` | `flights-positions` | producer, bridge | Kafka topic for aircraft positions |
+| `FLIGHTS_SNAPSHOT` | `docs/data/flights.json` | producer | Snapshot file to read (the workflow passes the cached one) |
+| `FLIGHTS_OUT` | `docs/data/flights.json` | `scripts/cache_flights.mjs` | Where the cached snapshot is written |
+| `FLIGHTS_API_BASE` | `https://api.adsb.lol` | `scripts/cache_flights.mjs` | Override the upstream endpoint |
+| `FLIGHTS_FORCE` | unset | `scripts/cache_flights.mjs` | `true` skips the freshness check and always refetches |
+| `MOTHERDUCK_TOKEN` | none | bridge | MotherDuck token; when unset the bridge step is skipped. The bridge also accepts the lowercase `motherduck_token` env name |
+| `MOTHERDUCK_DATABASE` | `flights` | bridge | MotherDuck database |
+| `MOTHERDUCK_TABLE` | `flights_positions` | bridge | MotherDuck table |
+| `MOTHERDUCK_CONSUMER_GROUP` | `flights-motherduck-bridge` | bridge | Consumer group, so a re-run resumes instead of re-reading |
+| `FLIGHTS_DATABRICKS_JOB_ID` | none | legacy | Deprecated: the workflow resolves `flights_kafka_job` by name now |
+| `FLIGHTS_TRIGGER_DATABRICKS` | `true` | workflow | Repository variable; set to `false` to skip the Databricks hop entirely |
+
+The message contract, the setup steps, and the Free Edition egress caveat are in
+[`docs/flights-pipeline.md`](docs/flights-pipeline.md). The producer's own
+contract is documented under [Data contract](#data-contract).
+
+### Finance, Tech, and Space caches
+
+| Variable | Default | Used by | Purpose |
+|---|---|---|---|
+| `SEC_USER_AGENT` | `VoltScope Research voltscope@example.com` | `scripts/export_edgar_data.py` | SEC EDGAR requires a descriptive User-Agent with a contact address; set your own before running the finance lane |
+| `NASA_API_KEY` | `DEMO_KEY` | `scripts/cache_apod.mjs` | NASA APOD key; the shared demo key is rate-limited |
+| `APOD_DAYS` | `14` | `scripts/cache_apod.mjs` | Days of Astronomy Picture of the Day to cache (clamped to 1–30) |
+
+The Tech Pulse and Hugging Face caches need no credentials.
+
+### Databricks bundle variables (`databricks.yml`)
+
+Declared at the top of `databricks.yml` and pinned per target. Override them on
+the command line with `--var name=value` or per target in the file.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `catalog` | `workspace` | Unity Catalog catalog for the target tables |
+| `schema` | current user's short name (`dev`) or `prod` | Schema for the target tables |
+| `kafka_bootstrap` | empty | Optional `host:port` override. Empty means "read `kafka-scope/kafka-bootstrap` at query time" |
+| `kafka_ca_path` | `/Volumes/workspace/default/energy_realtime/aiven_ca.pem` | CA bundle the SQL ingest mounts for TLS |
+| `checkpoint_root` | `/Volumes/workspace/default/energy_realtime` | Directory the retired streaming checkpoints lived under |
+| `warehouse_id` | `3d45c676bb1ca38e` | SQL warehouse the ingest tasks run on |
+
+### Databricks secret scope `kafka-scope`
+
+The scope is what keeps the broker endpoint out of every file and query plan.
+`read_kafka` resolves these at query time, after the permission check.
+
+| Key | Required? | Purpose |
+|---|---|---|
+| `kafka-bootstrap` | yes | `host:port` read by `src/sql/*.sql` and by every ingest task |
+| `aiven-password` | yes | SCRAM password |
+| `kafka-username` | unused today | Reserved for a future non-`avnadmin` user; the SQL task currently hardcodes `avnadmin` |
+| `aiven-ca-pem-path` | unused today | Reserved; the SQL task hardcodes `/Volumes/workspace/default/energy_realtime/aiven_ca.pem` |
+
+Only the first two are read anywhere. The last two are listed so nobody
+mistakes a stored-but-unread secret for an applied setting; grep
+`secret('kafka-scope'` in `src/sql/` before assuming a secret is live.
+
+Replacing the Kafka service is one secret update, not a code change:
 
 ```bash
 databricks secrets put-secret kafka-scope kafka-bootstrap   # host:port
 databricks secrets put-secret kafka-scope aiven-password
 ```
 
-Then follow [`docs/kafka-free-tier.md`](docs/kafka-free-tier.md) and confirm with
-`python scripts/preflight_kafka.py`. Captured evidence for these changes is in
-[`docs/kafka-free-tier-proof.md`](docs/kafka-free-tier-proof.md).
+### Databricks connection settings used by the bundle
 
-### Exporter environment
+| Item | Value |
+|---|---|
+| Kafka topics | `energy-prices`, `crypto-market`, `flights-positions` |
+| Security protocol | `SASL_SSL` |
+| SASL mechanism | `SCRAM-SHA-256` |
+| CA truststore | `/Volumes/workspace/default/energy_realtime/aiven_ca.pem` |
+| Checkpoints | none - the SQL ingest is idempotent through its `MERGE` keys |
+| Target tables | `energy_prices_realtime`, `crypto_market_realtime`, `flights_positions` |
+| Task type | SQL task on warehouse `3d45c676bb1ca38e`, not a notebook |
+
+Captured evidence for these settings is in
+[`docs/kafka-free-tier-proof.md`](docs/kafka-free-tier-proof.md); the full
+runbook is [`docs/kafka-free-tier.md`](docs/kafka-free-tier.md).
+
+### Presence relay (`workers/live/`)
+
+The Worker has two independent jobs: per-room presence over WebSocket, and an
+optional read-only `/api/live` Databricks proxy with a 20-second cache.
+
+Worker **variables** live in `workers/live/wrangler.toml` under `[vars]`:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABRICKS_HOST` | none, required | Workspace URL; `https://` is added if missing |
-| `DATABRICKS_TOKEN` | none, required | Bearer token; never commit |
-| `DATABRICKS_WAREHOUSE_ID` | none, required | SQL warehouse id |
-| `ENERGY_TABLE` | `workspace.default.energy_prices_realtime` | Fully qualified table |
-| `ENERGY_WINDOW_DAYS` | `30` | History window |
-| `ENERGY_MAX_ROWS` | `80000` | Row cap |
-| `ENERGY_WAIT_NEW_DATA` | `0` | Freshness wait in seconds |
-| `ENERGY_MAX_WAIT` | `240` | SQL statement timeout in seconds |
-| `DASHBOARD_OUT` | `docs/data/energy.json` | Output path |
-| `LIVE_OUT` | `docs/data/live.json` | Live tail output path |
-| `LIVE_WINDOW_MINUTES` | `360` | Live tail window |
-| `LIVE_MAX_ROWS` | `2000` | Live tail row cap |
+| `ALLOWED_ORIGIN` | `*` | CORS origin for the JSON endpoints; narrow it to your Pages origin |
+| `ENERGY_TABLE` | `workspace.default.energy_prices_realtime` | Table `/api/live` reads |
+| `LIVE_WINDOW_HOURS` | `6` | How far back the proxy query reaches |
+| `LIVE_LIMIT` | `2000` | Row cap for the proxy response |
+| `LIVE_TTL_SECONDS` | `20` | KV cache lifetime per query |
+| `DISPATCH_ENABLED` | `0` | `1` lets the Worker dispatch `live_feed.yml` on the five-minute cron |
+| `GITHUB_REPO` | `mdsarfarazalam840/Energy-realtime` | Repository to dispatch into |
+| `GITHUB_WORKFLOW` | `live_feed.yml` | Workflow file for dispatch |
+| `GITHUB_REF` | `main` | Ref to dispatch on |
+
+Worker **secrets** are set with `wrangler secret put <NAME>` and never live in the
+repo:
+
+| Secret | Required? | Purpose |
+|---|---|---|
+| `DATABRICKS_HOST` | for `/api/live` | Workspace URL. Without the three `DATABRICKS_*` secrets `/api/live` returns `502` and the page uses `data/live.json` |
+| `DATABRICKS_TOKEN` | for `/api/live` | Read-only token, restricted to the energy table |
+| `DATABRICKS_WAREHOUSE_ID` | for `/api/live` | SQL warehouse for the proxy query |
+| `GITHUB_DISPATCH_TOKEN` | for dispatch | Fine-grained PAT with Actions: write; only used when `DISPATCH_ENABLED=1` |
+
+One more binding is read but not set in `wrangler.toml`: `KAFKA_BROKERS`. It is
+only used by the Worker's health check to report whether Kafka is configured at
+all; no broker connection is opened from Cloudflare. Leave it unset and the
+health check reports Kafka as absent.
+
+The KV namespace id in `[[kv_namespaces]]` comes from
+`wrangler kv namespace create LIVE_CACHE` and is not a secret.
+
+### Browser-side configuration
+
+The static page has three configuration surfaces, and none of them can hold a
+credential.
+
+**`docs/data/live-config.json`** - the only file the exporter does not write:
+
+| Key | Default | Purpose |
+|---|---|---|
+| `schema_version` | `1` | Contract version |
+| `enabled` | `true` | Turns the relay on or off; when `false` the chip counts this tab only |
+| `relay_url` | deployed Worker URL | Base URL for `/ws?room=<page>` and `/api/presence?room=<page>` |
+| `live_url` | `data/live.json` | Where the live points come from. Leave unset to read `/api/live` from the relay instead |
+| `poll_ms` | `12000` | Live poll interval in milliseconds |
+
+`?room=` scopes presence per page: `energy`, `crypto`, `finance`, `tech`. One
+Durable Object per room, so a counter never mixes two pages.
+
+**URL hash** - shareable view state, written by the Share button and read on
+load: `range`, `from`, `to`, `zone`, `country`, `feeds`, `baseline`, `series`,
+`cam`.
+
+**`localStorage`** - surviving preferences: `voltscope.theme` (dark/light),
+`voltscope.live` (auto refresh), `voltscope-news-mode`, plus per-page theme keys
+`voltscope-crypto-theme`, `voltscope-finance-theme`, `voltscope-tech-theme`,
+`voltscope-space-theme`, `voltscope-ai-theme`.
+
+### GitHub Actions secrets
+
+Set these under **Settings → Secrets and variables → Actions → Secrets**.
+
+| Secret | Used by | Purpose |
+|---|---|---|
+| `KAFKA_BOOTSTRAP` | energy, crypto, flights producers | Kafka bootstrap servers |
+| `KAFKA_PASSWORD` | energy, crypto, flights producers | SCRAM password |
+| `KAFKA_USERNAME` | crypto, flights producers | SCRAM username when it is not `avnadmin` |
+| `KAFKA_CA_PEM` | energy, crypto, flights producers | CA certificate contents, written to `aiven_ca.pem` at run time |
+| `ENTSOE_API_KEY` | energy producer | Optional ENTSO-E Transparency API key |
+| `DATABRICKS_HOST` | every trigger and exporter | Workspace URL |
+| `DATABRICKS_TOKEN` | every trigger and exporter | Databricks personal access token |
+| `MOTHERDUCK_TOKEN` | flights bridge | MotherDuck access token; the bridge skips when unset |
+| `NASA_API_KEY` | Space observatory cache | NASA APOD key; falls back to the rate-limited `DEMO_KEY` |
+
+`GITHUB_TOKEN` is provided by the runner and is not one you create. Only the
+publishing workflows request `contents: write`.
+
+### GitHub Actions variables
+
+Set these under **Settings → Secrets and variables → Actions → Variables**. They
+are not secret; leaving one unset is safe because every workflow supplies a
+fallback.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATABRICKS_WAREHOUSE_ID` | none, required | SQL warehouse used by every exporter |
+| `ENERGY_TABLE` | `workspace.default.energy_prices_realtime` | Table queried by the energy exporter |
+| `CRYPTO_TABLE` | `workspace.default.crypto_market_realtime` | Table queried by the crypto exporter |
+| `AEMO_REGIONS` | five NEM regions | Comma-separated NEM regions; `all` selects all five |
+| `ENTSOE_ZONES` | 48-zone registry | Comma-separated ENTSO-E zones; `all` uses the whole registry |
+| `ELECZ_ZONES` | `DE_LU` | Comma-separated Elecz zones, or `all` |
+| `ENTSOE_LOOKBACK_HOURS` | `48` | Hours of day-ahead history to read |
+| `FLIGHTS_TOPIC` | `flights-positions` | Kafka topic for aircraft messages |
+| `FLIGHTS_TRIGGER_DATABRICKS` | `true` | `false` skips the flights Databricks hop |
+| `MOTHERDUCK_DATABASE` | `flights` | MotherDuck database for the bridge |
+| `MOTHERDUCK_TABLE` | `flights_positions` | MotherDuck table for the bridge |
+| `SEC_USER_AGENT` | `VoltScope Research voltscope@example.com` | Descriptive User-Agent the SEC requires |
+
+### Workflow inputs
+
+Two workflows accept a manual input, both under `workflow_dispatch`:
+
+| Workflow | Input | Default | Purpose |
+|---|---|---|---|
+| `crypto_to_kafka.yml` | `coins` | `100` | Top coins to fetch |
+| `crypto_to_kafka.yml` | `trending` | `20` | Trending coins to fetch |
+| `release.yml` | `tag`, `ref` | - | Release tag and source ref |
+
+### The static live lane needs no configuration
+
+The five-minute lane reuses `DATABRICKS_HOST`, `DATABRICKS_TOKEN`,
+`DATABRICKS_WAREHOUSE_ID`, and the Kafka secrets. Its optional overrides are
+listed in the exporter table above (`LIVE_OUT`, `LIVE_WINDOW_MINUTES`,
+`LIVE_MAX_ROWS`, `LIVE_MAX_WAIT`, `DATABRICKS_JOB_ID`).
+
+With a relay URL the card shows shared presence; without one it shows `1 here`
+and says that it counts this tab only. The relay data path serves a 20-second
+cache instead of the five-minute workflow cadence.
+
+### Discovering the variables yourself
+
+Nothing above is hand-maintained magic: each table can be regenerated from the
+code in a few seconds. Run these from the repository root.
+
+```bash
+# 1. Every Python environment read
+grep -rn "os.environ\|os.getenv" --include=*.py . | grep -v -e .venv -e node_modules
+
+# 2. Every Node environment read (the cache scripts)
+grep -rho "process\.env\.[A-Za-z0-9_]*" scripts/*.mjs | sort -u
+
+# 3. Every secret and variable a workflow consumes, with counts
+grep -rho "secrets\.[A-Za-z0-9_]*" .github/workflows/*.yml | sort | uniq -c | sort -rn
+grep -rho "vars\.[A-Za-z0-9_]*"    .github/workflows/*.yml | sort | uniq -c | sort -rn
+
+# 4. Every CLI flag, which is also the override for its env var
+for f in producer_dual.py producer_crypto.py producer_flights.py scripts/*.py; do
+  echo "--- $f"; python "$f" --help 2>/dev/null | head -20
+done
+
+# 5. The non-Python surfaces
+cat workers/live/wrangler.toml            # Worker vars + bindings
+cat docs/data/live-config.json            # browser feature flags and URLs
+grep -rn "localStorage" docs/assets/js/*.js   # persisted preferences
+grep -rn "params.get" docs/assets/js/*.js     # shareable URL hash keys
+```
+
+Two runtime checks are quicker than reading:
+
+```bash
+python producer_dual.py --list-zones        # zone registry, defaults included
+python producer_dual.py --dry-run --zone NSW1,SA1   # proves the current env works
+```
+
+`databricks bundle validate --target dev` reports a missing bundle variable by
+name, and the exporter's exit code `2` names every missing `DATABRICKS_*`
+setting at once.
+
+### Adding a new variable (contributor checklist)
+
+1. **Pick the prefix for its lane** - `KAFKA_`, `ENERGY_`, `LIVE_`, `CRYPTO_`,
+   `FLIGHTS_`, `MOTHERDUCK_`, and `DATABRICKS_` are already in use. A new feed
+   should add its own prefix rather than reuse one.
+2. **Read it through the existing helper**, with a default that keeps a fork
+   working: `env_str("X")` or `env_int("X", 48)`. Treat empty as unset.
+3. **Expose a matching CLI flag** whose default is the environment value, e.g.
+   `parser.add_argument("--window-days", type=int, default=env_int("ENERGY_WINDOW_DAYS", 30))`.
+   That keeps `--help` truthful and makes local runs reproducible.
+4. **Wire it into the workflow consciously**: `${{ vars.X || 'default' }}` for a
+   non-secret, `${{ secrets.X }}` for anything credential-like. Only the
+   publishing workflows should request `contents: write`.
+5. **Never print a secret.** Log the shape of a value (`host`, `length`) rather
+   than its contents; the preflight script shows the pattern.
+6. **Document it here**, in the group table it belongs to, with default, what
+   reads it, and what breaks without it.
+7. **Prove it**: `ruff check .`, `uv run pytest`, and a `--dry-run` of the
+   affected script.
+8. **Nothing file-based gets committed.** `aiven_ca.pem`, `.databricks/`,
+   `.venv/`, `.wrangler/`, `.dev.vars`, and build output are already in
+   `.gitignore`; extend it rather than adding an exception.
 
 ---
 
@@ -1422,11 +1715,12 @@ The production target deploys one copy under `/Workspace/Users/ajaysin840@gmail.
 1. Fork the repository and create a branch from `main`.
 2. Install dependencies with `uv sync --dev`.
 3. Keep the data contract stable. If you change `points`, `meta`, `schema_version`, `index.json`, or the day-shard row shape, update the exporter, the shard writer, the dashboard parser, and [docs/README.md](docs/README.md) together.
-4. Run `ruff check .` and `uv run pytest`.
-5. Serve `docs/` locally and test the dashboard at desktop and mobile widths.
-6. If you change a diagram, edit the JSON spec and validate it with Archify before committing the generated HTML.
-7. Do not commit secrets, `aiven_ca.pem`, `.databricks/`, or generated build output.
-8. Open a pull request with a short description, test evidence, and screenshots for UI changes.
+4. Keep the configuration reference truthful. If you add, rename, or remove a setting, update the matching table in [Configuration](#configuration), add the workflow wiring, and follow the [contributor checklist](#adding-a-new-variable-contributor-checklist) so the discovery commands still find it. See [Discovering the variables yourself](#discovering-the-variables-yourself) when you need the current list.
+5. Run `ruff check .` and `uv run pytest`.
+6. Serve `docs/` locally and test the dashboard at desktop and mobile widths.
+7. If you change a diagram, edit the JSON spec and validate it with Archify before committing the generated HTML.
+8. Do not commit secrets, `aiven_ca.pem`, `.databricks/`, or generated build output.
+9. Open a pull request with a short description, test evidence, and screenshots for UI changes.
 
 Commit messages in this repository follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`).
 
