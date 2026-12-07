@@ -6,23 +6,13 @@
     "image_count": 12,
     "video_count": 2,
     "other_count": 0,
-    "first_date": "2026-11-23",
-    "latest_date": "2026-12-06",
+    "first_date": "2026-11-24",
+    "latest_date": "2026-12-07",
     "window_days": 14,
-    "generated_at": "2026-12-06T20:44:21.135Z",
-    "cached_at": "2026-12-06T20:44:21.135Z"
+    "generated_at": "2026-12-07T08:35:34.527Z",
+    "cached_at": "2026-12-07T08:35:34.527Z"
   },
   "entries": [
-    {
-      "date": "2026-11-23",
-      "title": "The Emergence of Dark Nebula Lynds 1251",
-      "explanation": "If you stare into space for a long time, what might you see? At first, you might only see the usual brightest stars, but if your eyes (or camera) could continue to collect light, you would see increasingly more. In the direction of the featured image, after only a few minutes, you would begin to notice some regions without stars. As your staring continued, the dark region would become better defined, and after a full 20 hours, you would notice a strange dark structure. To celebrate, you use digital processing to brighten the image and enhance the colors. At the end, you might have an excellent image of Lynds 1251 (LDN 1251), a star -forming region laced with opaque brown-appearing interstellar dust. Also known as the Rotten Fish Nebula, LDN 1251 is home not only to young stars and dust, but also, your long staring indicates, energetic shock waves, fast stellar winds, and powerfully beamed jets. Tomorrow’s picture: galaxies ringing",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/Ldn1251Comparison_Cruz_2160.jpg?w=2160&h=2700&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/Ldn1251Comparison_Cruz_2160.jpg?w=2160&h=2700&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-11-24",
       "title": "Galaxies Battle in the NGC 7771 Group",
@@ -151,6 +141,16 @@
       "url": "https://science.nasa.gov/image-article/apod-2026-december-6-parker-sounds-of-the-solar-wind/",
       "hdurl": "",
       "thumbnail_url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/SolarWindSounds_Parker_first_frame.jpg?w=360&h=384&fit=clip",
+      "copyright": ""
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Deep Andromeda",
+      "explanation": "What are those clouds surrounding the Andromeda galaxy? This galaxy is often imaged by planet Earth -based astronomers because it is the nearest large spiral galaxy. To many, M31 is a familiar sight, with its dark dust lane s, bright yellowish core, and spiral arms traced by clouds of bright blue stars. The featured image of Andromeda may look unfamiliar, though, because it is so deep — taken over two years and including nearly 250 hours of sky exposure. This carefully processed deep portrait offers strikingly unfamiliar features nearby such as blue and red filaments of glowing ionized oxygen and hydrogen gas. Most of these gas clouds likely lie in the foreground, possibly associated with pervasive interstellar clouds in and around our Milky Way Galaxy. Some of the lighter clouds around the disk, though, likely result from stars actually associated with Andromeda. Tomorrow’s Picture: Roman Sees",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/M31Deep_Kayali_1824.jpg?w=1824&h=1227&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/M31Deep_Kayali_1824.jpg?w=1824&h=1227&fit=clip",
+      "thumbnail_url": "",
       "copyright": ""
     }
   ],
