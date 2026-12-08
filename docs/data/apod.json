@@ -2,27 +2,17 @@
   "schema_version": 1,
   "meta": {
     "source": "nasa-apod-cache",
-    "count": 14,
-    "image_count": 12,
+    "count": 13,
+    "image_count": 11,
     "video_count": 2,
     "other_count": 0,
-    "first_date": "2026-11-24",
+    "first_date": "2026-11-25",
     "latest_date": "2026-12-07",
     "window_days": 14,
-    "generated_at": "2026-12-07T08:35:34.527Z",
-    "cached_at": "2026-12-07T08:35:34.527Z"
+    "generated_at": "2026-12-08T02:18:51.038Z",
+    "cached_at": "2026-12-08T02:18:51.038Z"
   },
   "entries": [
-    {
-      "date": "2026-11-24",
-      "title": "Galaxies Battle in the NGC 7771 Group",
-      "explanation": "After this galaxy battle, only one galaxy will remain. Already visible in the featured picture are rings and faint star swirls from previous gravitational encounters. Known collectively as the NGC 7771 Group, these galaxies lie almost 200 million light-years away toward the high-flying constellation Pegasus. The largest galaxy, barred spiral NGC 7771 on the lower right, is itself about 75,000 light-years across, and the galaxy on the upper left is spiral NGC 7769, which is almost as large. As these and other smaller galaxies make repeated close passages, they will all likely merge into one very large galaxy. Playing out over billions of years, the merger process is understood to be a normal part of the evolution of galaxies. Studying galaxy clashes like this helps humanity to better understand the possible merger between our own Milky Way and Andromeda galaxies. Tomorrow’s picture: open space",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/NGC7771group_Marinoni_1179.jpg?w=1179&h=1422&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/NGC7771group_Marinoni_1179.jpg?w=1179&h=1422&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-11-25",
       "title": "SPHEREx Seeing Through Dust",
