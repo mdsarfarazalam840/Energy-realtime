@@ -9428,6 +9428,17 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0000200406-26-000207",
+      "cik": "0000200406",
+      "document": "jnj-20261208.htm",
+      "filed": "2026-12-08",
+      "form": "8-K",
+      "items": "7.01,9.01",
+      "period": "2026-12-08",
+      "ticker": "JNJ",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000207/jnj-20261208.htm"
+    },
+    {
       "accession": "0001628280-26-077532",
       "cik": "0001318605",
       "document": "tsla-20261207.htm",
@@ -12222,17 +12233,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000139/nflx-20260422.htm"
     },
     {
-      "accession": "0000200406-26-000087",
-      "cik": "0000200406",
-      "document": "jnj-20260329.htm",
-      "filed": "2026-04-22",
-      "form": "10-Q",
-      "items": "",
-      "period": "2026-03-29",
-      "ticker": "JNJ",
-      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000087/jnj-20260329.htm"
-    },
-    {
       "accession": "0001730168-26-000039",
       "cik": "0001730168",
       "document": "avgo-20260420.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-08T02:12:12Z",
+  "generated_at": "2026-12-08T18:39:51Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12384,11 +12384,11 @@
     "filing_count": 268,
     "form_counts": {
       "10-K": 5,
-      "10-Q": 62,
-      "8-K": 195,
+      "10-Q": 61,
+      "8-K": 196,
       "DEF 14A": 6
     },
-    "latest_filed": "2026-12-07",
+    "latest_filed": "2026-12-08",
     "sectors": [
       "Energy",
       "Financials",
