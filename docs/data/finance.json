@@ -9428,6 +9428,39 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0001628280-26-077532",
+      "cik": "0001318605",
+      "document": "tsla-20261207.htm",
+      "filed": "2026-12-07",
+      "form": "8-K",
+      "items": "8.01",
+      "period": "2026-12-07",
+      "ticker": "TSLA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm"
+    },
+    {
+      "accession": "0000059478-26-000127",
+      "cik": "0000059478",
+      "document": "lly-20261207.htm",
+      "filed": "2026-12-07",
+      "form": "8-K",
+      "items": "8.01",
+      "period": "2026-12-07",
+      "ticker": "LLY",
+      "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000127/lly-20261207.htm"
+    },
+    {
+      "accession": "0000019617-26-000424",
+      "cik": "0000019617",
+      "document": "jpm-20261207.htm",
+      "filed": "2026-12-07",
+      "form": "8-K",
+      "items": "5.02",
+      "period": "2026-12-07",
+      "ticker": "JPM",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000424/jpm-20261207.htm"
+    },
+    {
       "accession": "0001628280-26-077324",
       "cik": "0001318605",
       "document": "tsla-20261203.htm",
@@ -11430,17 +11463,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026048086/jpm-20260714.htm"
     },
     {
-      "accession": "0001628280-26-048078",
-      "cik": "0000019617",
-      "document": "jpm-20260714.htm",
-      "filed": "2026-07-14",
-      "form": "8-K",
-      "items": "2.02,9.01",
-      "period": "2026-07-14",
-      "ticker": "JPM",
-      "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026048078/jpm-20260714.htm"
-    },
-    {
       "accession": "0001104659-26-082293",
       "cik": "0001018724",
       "document": "tm2619352d4_8k.htm",
@@ -12189,17 +12211,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000089/jnj-20260423.htm"
     },
     {
-      "accession": "0001628280-26-026673",
-      "cik": "0001318605",
-      "document": "tsla-20260331.htm",
-      "filed": "2026-04-23",
-      "form": "10-Q",
-      "items": "",
-      "period": "2026-03-31",
-      "ticker": "TSLA",
-      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026026673/tsla-20260331.htm"
-    },
-    {
       "accession": "0001065280-26-000139",
       "cik": "0001065280",
       "document": "nflx-20260422.htm",
@@ -12354,17 +12365,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126006577/ef20060722_8k.htm"
     },
     {
-      "accession": "0000059478-26-000013",
-      "cik": "0000059478",
-      "document": "lly-20251231.htm",
-      "filed": "2026-02-12",
-      "form": "10-K",
-      "items": "",
-      "period": "2025-12-31",
-      "ticker": "LLY",
-      "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm"
-    },
-    {
       "accession": "0000320193-26-000006",
       "cik": "0000320193",
       "document": "aapl-20251227.htm",
@@ -12376,19 +12376,19 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-05T07:56:55Z",
+  "generated_at": "2026-12-08T02:12:12Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
     "currency": "USD",
     "filing_count": 268,
     "form_counts": {
-      "10-K": 6,
-      "10-Q": 63,
-      "8-K": 193,
+      "10-K": 5,
+      "10-Q": 62,
+      "8-K": 195,
       "DEF 14A": 6
     },
-    "latest_filed": "2026-12-04",
+    "latest_filed": "2026-12-07",
     "sectors": [
       "Energy",
       "Financials",
