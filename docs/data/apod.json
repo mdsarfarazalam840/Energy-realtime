@@ -6,23 +6,13 @@
     "image_count": 12,
     "video_count": 2,
     "other_count": 0,
-    "first_date": "2026-11-25",
-    "latest_date": "2026-12-08",
+    "first_date": "2026-11-26",
+    "latest_date": "2026-12-09",
     "window_days": 14,
-    "generated_at": "2026-12-08T18:47:44.420Z",
-    "cached_at": "2026-12-08T18:47:44.420Z"
+    "generated_at": "2026-12-09T11:42:19.593Z",
+    "cached_at": "2026-12-09T11:42:19.593Z"
   },
   "entries": [
-    {
-      "date": "2026-11-25",
-      "title": "SPHEREx Seeing Through Dust",
-      "explanation": "What is blocking the center of the Milky Way? During its 13 billion years, our Milky Way has collected a lot of dust. In contrast to the skin cells, dirt, pollen, and other debris that make up the dust behind your couch, cosmic dust is hundreds of times smaller and made of tiny compounds of oxygen, carbon, and other elements released into space when a star dies. Today’s video shows infrared light from the Milky Way’s center gathered by NASA’s SPHEREx satellite. Each false color in the video corresponds to the infrared color associated with the wavelength shown in the top left. In the near-infrared, like 1.2 microns, light gets absorbed and scatters off of dust particles. SPHEREx then sees the Galactic Center almost entirely blocked by clouds of dust. In the mid-infrared, though, light is able to pierce through the dust and reach SPHEREx. This is similar to, but not exactly, why sunsets are red! Tomorrow’s picture: a sandy view of the Milky Way",
-      "media_type": "video",
-      "url": "https://science.nasa.gov/image-article/apod-2026-november-25-spherex-seeing-through-dust/",
-      "hdurl": "",
-      "thumbnail_url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/spherex_1.2micron.png?w=3274&h=2040&fit=clip",
-      "copyright": "Credit: NASA/JPL-Caltech SPHEREx; data from NASA/IPAC IRSA."
-    },
     {
       "date": "2026-11-26",
       "title": "Eye in the Sky: The Milky Way over Lençóis",
@@ -152,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/Carina_Roman_2000.jpg?w=45680&h=28406&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
+    },
+    {
+      "date": "2026-12-09",
+      "title": "Gaia Discovers Thousands of Potential Exoplanets",
+      "explanation": "Has someone strung up holiday lights across the Milky Way? Today’s video depicts 963 twinkling lights, each associated with a potential exoplanet found by ESA ’s Gaia mission using the transit method. Each dot corresponds to a star system and each blink (exaggerated so we can see) corresponds to a planet passing in front of the star, blocking some of its light. The video is sped up to include 5.5 years of the mission. Over that time, Gaia revealed 9,600 potential planets throughout the Milky Way and the Magellanic Clouds. The majority were discovered with the astrometry method: the wobble of a star as it travels due to the gravitational pull of its planet(s). Only 6,500 exoplanets have been discovered using all detection methods since the first exoplanet discovery in 1992. With more and more exoplanet discoveries — from missions like TESS and Roman to backyard telescopes and enthusiastic citizen scientists — we are understanding more about how our Solar System fits in and why Earth is currently the only known planet to host life. Tomorrow’s picture: open space",
+      "media_type": "video",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-9-gaia-discovers-thousands-of-potential-exoplanets/",
+      "hdurl": "",
+      "thumbnail_url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/aurora_variable_planetary_transits_offset_4K.jpg?w=4096&h=2048&fit=clip",
+      "copyright": "Credit: ESA/Gaia/DPAC – CC BY-SA 3.0 IGO. ​​​​​​ Acknowledgement: Patryk Kropacz (Adam Mickiewicz University, Poznań), Lukasz Wyrzykowski (Astronomical Observat"
     }
   ],
   "demo": false
