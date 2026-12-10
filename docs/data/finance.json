@@ -6848,10 +6848,6 @@
       "name": "NVIDIA CORP",
       "quarterly_net_income": [
         [
-          "2024-04-28",
-          14881000000.0
-        ],
-        [
           "2024-07-28",
           16599000000.0
         ],
@@ -6878,13 +6874,13 @@
         [
           "2026-07-26",
           59688000000.0
+        ],
+        [
+          "2026-10-25",
+          65287000000.0
         ]
       ],
       "quarterly_revenue": [
-        [
-          "2024-04-28",
-          26044000000.0
-        ],
         [
           "2024-07-28",
           30040000000.0
@@ -6912,6 +6908,10 @@
         [
           "2026-07-26",
           96221000000.0
+        ],
+        [
+          "2026-10-25",
+          115844000000.0
         ]
       ],
       "ratios": {
@@ -9428,6 +9428,72 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0001730168-26-000089",
+      "cik": "0001730168",
+      "document": "avgo-20261209.htm",
+      "filed": "2026-12-09",
+      "form": "8-K",
+      "items": "2.02,8.01,9.01",
+      "period": "2026-12-09",
+      "ticker": "AVGO",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm"
+    },
+    {
+      "accession": "0001308179-26-000453",
+      "cik": "0001403161",
+      "document": "v-20261209.htm",
+      "filed": "2026-12-09",
+      "form": "DEF 14A",
+      "items": "",
+      "period": "2027-01-26",
+      "ticker": "V",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403161/000130817926000453/v-20261209.htm"
+    },
+    {
+      "accession": "0001193125-26-492053",
+      "cik": "0000789019",
+      "document": "d189247d8k.htm",
+      "filed": "2026-12-09",
+      "form": "8-K",
+      "items": "5.07",
+      "period": "2026-12-08",
+      "ticker": "MSFT",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm"
+    },
+    {
+      "accession": "0001045810-26-000101",
+      "cik": "0001045810",
+      "document": "nvda-20261025.htm",
+      "filed": "2026-12-09",
+      "form": "10-Q",
+      "items": "",
+      "period": "2026-10-25",
+      "ticker": "NVDA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+    },
+    {
+      "accession": "0001045810-26-000100",
+      "cik": "0001045810",
+      "document": "nvda-20261207.htm",
+      "filed": "2026-12-09",
+      "form": "8-K",
+      "items": "5.02",
+      "period": "2026-12-07",
+      "ticker": "NVDA",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
+    },
+    {
+      "accession": "0000909832-26-000176",
+      "cik": "0000909832",
+      "document": "cost-20261209.htm",
+      "filed": "2026-12-09",
+      "form": "DEF 14A",
+      "items": "",
+      "period": "2026-08-30",
+      "ticker": "COST",
+      "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000176/cost-20261209.htm"
+    },
+    {
       "accession": "0001628280-26-077948",
       "cik": "0001326801",
       "document": "meta-20261203.htm",
@@ -11595,17 +11661,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000115/amd-20260626.htm"
     },
     {
-      "accession": "0001045810-26-000056",
-      "cik": "0001045810",
-      "document": "nvda-20260624.htm",
-      "filed": "2026-06-30",
-      "form": "8-K",
-      "items": "5.07",
-      "period": "2026-06-24",
-      "ticker": "NVDA",
-      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000056/nvda-20260624.htm"
-    },
-    {
       "accession": "0001403161-26-000086",
       "cik": "0001403161",
       "document": "v-20260624.htm",
@@ -11626,17 +11681,6 @@
       "period": "2026-06-18",
       "ticker": "KO",
       "url": "https://www.sec.gov/Archives/edgar/data/21344/000155278126000366/e26287_ko-8k.htm"
-    },
-    {
-      "accession": "0001193125-26-275783",
-      "cik": "0001045810",
-      "document": "d48176d8k.htm",
-      "filed": "2026-06-18",
-      "form": "8-K",
-      "items": "8.01,9.01",
-      "period": "2026-06-15",
-      "ticker": "NVDA",
-      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000119312526275783/d48176d8k.htm"
     },
     {
       "accession": "0001193125-26-275077",
@@ -11747,17 +11791,6 @@
       "period": "2026-06-05",
       "ticker": "GOOGL",
       "url": "https://www.sec.gov/Archives/edgar/data/1652044/000119312526259830/d36818d8k.htm"
-    },
-    {
-      "accession": "0001193125-26-258667",
-      "cik": "0000789019",
-      "document": "d26760d8k.htm",
-      "filed": "2026-06-05",
-      "form": "8-K",
-      "items": "5.02",
-      "period": "2026-06-02",
-      "ticker": "MSFT",
-      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526258667/d26760d8k.htm"
     },
     {
       "accession": "0001065280-26-000189",
@@ -12000,17 +12033,6 @@
       "period": "2026-05-11",
       "ticker": "V",
       "url": "https://www.sec.gov/Archives/edgar/data/1403161/000119312526219432/d64238d8k.htm"
-    },
-    {
-      "accession": "0001193125-26-215875",
-      "cik": "0001403161",
-      "document": "d59695d8k.htm",
-      "filed": "2026-05-11",
-      "form": "8-K",
-      "items": "7.01,9.01",
-      "period": "2026-05-11",
-      "ticker": "V",
-      "url": "https://www.sec.gov/Archives/edgar/data/1403161/000119312526215875/d59695d8k.htm"
     },
     {
       "accession": "0000731766-26-000129",
@@ -12321,17 +12343,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000041/cost-20260415.htm"
     },
     {
-      "accession": "0001193125-26-144028",
-      "cik": "0001730168",
-      "document": "d87999d8k.htm",
-      "filed": "2026-04-06",
-      "form": "8-K",
-      "items": "8.01",
-      "period": "2026-04-06",
-      "ticker": "AVGO",
-      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312526144028/d87999d8k.htm"
-    },
-    {
       "accession": "0000059478-26-000029",
       "cik": "0000059478",
       "document": "lly-20260317.htm",
@@ -12341,17 +12352,6 @@
       "period": "2026-03-20",
       "ticker": "LLY",
       "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000029/lly-20260317.htm"
-    },
-    {
-      "accession": "0000909832-26-000029",
-      "cik": "0000909832",
-      "document": "cost-20260215.htm",
-      "filed": "2026-03-11",
-      "form": "10-Q",
-      "items": "",
-      "period": "2026-02-15",
-      "ticker": "COST",
-      "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000029/cost-20260215.htm"
     },
     {
       "accession": "0001140361-26-006577",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-09T11:35:57Z",
+  "generated_at": "2026-12-10T03:14:18Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12385,10 +12385,10 @@
     "form_counts": {
       "10-K": 5,
       "10-Q": 61,
-      "8-K": 196,
-      "DEF 14A": 6
+      "8-K": 194,
+      "DEF 14A": 8
     },
-    "latest_filed": "2026-12-08",
+    "latest_filed": "2026-12-09",
     "sectors": [
       "Energy",
       "Financials",
