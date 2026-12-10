@@ -9428,6 +9428,17 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0000909832-26-000181",
+      "cik": "0000909832",
+      "document": "cost-20261210.htm",
+      "filed": "2026-12-10",
+      "form": "8-K",
+      "items": "2.02,9.01",
+      "period": "2026-12-10",
+      "ticker": "COST",
+      "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000181/cost-20261210.htm"
+    },
+    {
       "accession": "0001730168-26-000089",
       "cik": "0001730168",
       "document": "avgo-20261209.htm",
@@ -12332,17 +12343,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000017/pep-20260321.htm"
     },
     {
-      "accession": "0000909832-26-000041",
-      "cik": "0000909832",
-      "document": "cost-20260415.htm",
-      "filed": "2026-04-15",
-      "form": "8-K",
-      "items": "8.01,9.01",
-      "period": "2026-04-15",
-      "ticker": "COST",
-      "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000041/cost-20260415.htm"
-    },
-    {
       "accession": "0000059478-26-000029",
       "cik": "0000059478",
       "document": "lly-20260317.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-10T03:14:18Z",
+  "generated_at": "2026-12-10T22:57:27Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12388,7 +12388,7 @@
       "8-K": 194,
       "DEF 14A": 8
     },
-    "latest_filed": "2026-12-09",
+    "latest_filed": "2026-12-10",
     "sectors": [
       "Energy",
       "Financials",
