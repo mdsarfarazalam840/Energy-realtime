@@ -6,23 +6,13 @@
     "image_count": 12,
     "video_count": 2,
     "other_count": 0,
-    "first_date": "2026-11-27",
-    "latest_date": "2026-12-10",
+    "first_date": "2026-11-28",
+    "latest_date": "2026-12-11",
     "window_days": 14,
-    "generated_at": "2026-12-10T23:08:05.986Z",
-    "cached_at": "2026-12-10T23:08:05.986Z"
+    "generated_at": "2026-12-11T15:25:12.066Z",
+    "cached_at": "2026-12-11T15:25:12.066Z"
   },
   "entries": [
-    {
-      "date": "2026-11-27",
-      "title": "The Moon Watchers",
-      "explanation": "On November 24, all denizens of our fair planet could watch the Moon rise opposite the setting Sun. Easy to spot in twilight skies above fields, fences, backyards, and even stone walls, the Moon was big and bright, and at its full phase. Known to some as a Beaver Moon, November’s Full Moon was also near perigee, the closest point in its elliptical orbit around planet Earth. That made it one of the biggest and brightest Full Moons, also known as a supermoon. In fact, November’s Full Moon was the first in a series of four consecutive Full Moons near perigee. So your next chance to watch a supermoon rise will be when the Cold Moon rises on December 23. Tomorrow’s picture: remember where you parked",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/Plenilunio1_2048r.jpg?w=2023&h=2048&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/Plenilunio1_2048r.jpg?w=2023&h=2048&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-11-28",
       "title": "Apollo 17 VIP Site Anaglyph",
@@ -152,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/STScI-01M91239P2E7R443PXVB8R7Y3H.jpg?w=3617&h=4000&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
+    },
+    {
+      "date": "2026-12-11",
+      "title": "Galaxies in the Furnace",
+      "explanation": "An example of violence on a cosmic scale, enormous lenticular galaxy NGC 1316 lies about 60 million light-years away toward Fornax, the southern constellation of the Furnace. Captured here in exquisite detail by the Nancy Grace Roman Space Telescope, astronomers suspect the giant galaxy of colliding with smaller neighbor NGC 1317 just above and left of the large galaxy’s center, and producing far flung star streams in loops and shells. Light from their close encounter would have reached Earth some 100 million years ago. In the sharp Roman image, the central regions of NGC 1316 and NGC 1317 appear separated by over 100,000 light-years. Complex dust lanes visible within also indicate that NGC 1316 is itself the result of a merger of galaxies in the distant past. Found on the outskirts of the Fornax galaxy cluster, NGC 1316 is known as Fornax A. One of the visually brightest of the Fornax cluster galaxies it is one of the strongest and largest celestial radio sources with radio emission extending well beyond this nearly one degree wide field-of-view. Brighter, foreground stars in the field are marked by Roman’s characteristic 12 spike diffraction pattern. Tomorrow’s picture: family portrait",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/2000x1321NGRST_Fornax.jpg?w=2000&h=1321&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/2000x1321NGRST_Fornax.jpg?w=2000&h=1321&fit=clip",
+      "thumbnail_url": "",
+      "copyright": "Image: NASA, STScI, Caltech/IPAC; Image"
     }
   ],
   "demo": false
