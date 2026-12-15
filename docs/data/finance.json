@@ -9428,6 +9428,17 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0001552781-26-000573",
+      "cik": "0000021344",
+      "document": "e26465_ko-8k.htm",
+      "filed": "2026-12-14",
+      "form": "8-K",
+      "items": "5.02,9.01",
+      "period": "2026-12-09",
+      "ticker": "KO",
+      "url": "https://www.sec.gov/Archives/edgar/data/21344/000155278126000573/e26465_ko-8k.htm"
+    },
+    {
       "accession": "0000200406-26-000221",
       "cik": "0000200406",
       "document": "jnj-20261214.htm",
@@ -12244,17 +12255,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000043/lly-20260430.htm"
     },
     {
-      "accession": "0001628280-26-027723",
-      "cik": "0000021344",
-      "document": "ko-20260428.htm",
-      "filed": "2026-04-28",
-      "form": "8-K",
-      "items": "2.02,9.01",
-      "period": "2026-04-28",
-      "ticker": "KO",
-      "url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026027723/ko-20260428.htm"
-    },
-    {
       "accession": "0001065280-26-000139",
       "cik": "0001065280",
       "document": "nflx-20260422.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-14T14:21:56Z",
+  "generated_at": "2026-12-15T14:02:25Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
