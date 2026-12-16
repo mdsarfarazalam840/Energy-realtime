@@ -9428,6 +9428,28 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0001193125-26-497514",
+      "cik": "0000019617",
+      "document": "d167159d8k.htm",
+      "filed": "2026-12-15",
+      "form": "8-K",
+      "items": "8.01,9.01",
+      "period": "2026-12-15",
+      "ticker": "JPM",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000119312526497514/d167159d8k.htm"
+    },
+    {
+      "accession": "0000731766-26-000288",
+      "cik": "0000731766",
+      "document": "unh-20261215.htm",
+      "filed": "2026-12-15",
+      "form": "8-K",
+      "items": "7.01",
+      "period": "2026-12-15",
+      "ticker": "UNH",
+      "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000288/unh-20261215.htm"
+    },
+    {
       "accession": "0001552781-26-000573",
       "cik": "0000021344",
       "document": "e26465_ko-8k.htm",
@@ -11584,17 +11606,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000146/jnj-20260715.htm"
     },
     {
-      "accession": "0001628280-26-048086",
-      "cik": "0000019617",
-      "document": "jpm-20260714.htm",
-      "filed": "2026-07-14",
-      "form": "8-K",
-      "items": "7.01,9.01",
-      "period": "2026-07-14",
-      "ticker": "JPM",
-      "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026048086/jpm-20260714.htm"
-    },
-    {
       "accession": "0001104659-26-082293",
       "cik": "0001018724",
       "document": "tm2619352d4_8k.htm",
@@ -12277,17 +12288,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000039/avgo-20260420.htm"
     },
     {
-      "accession": "0001104659-26-046125",
-      "cik": "0000731766",
-      "document": "tm261387-6_def14a.htm",
-      "filed": "2026-04-21",
-      "form": "DEF 14A",
-      "items": "",
-      "period": "2026-06-01",
-      "ticker": "UNH",
-      "url": "https://www.sec.gov/Archives/edgar/data/731766/000110465926046125/tm261387-6_def14a.htm"
-    },
-    {
       "accession": "0001140361-26-015711",
       "cik": "0000320193",
       "document": "ef20071035_8k.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-15T14:02:25Z",
+  "generated_at": "2026-12-16T08:39:59Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12385,10 +12385,10 @@
     "form_counts": {
       "10-K": 5,
       "10-Q": 61,
-      "8-K": 194,
-      "DEF 14A": 8
+      "8-K": 195,
+      "DEF 14A": 7
     },
-    "latest_filed": "2026-12-14",
+    "latest_filed": "2026-12-15",
     "sectors": [
       "Energy",
       "Financials",
