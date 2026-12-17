@@ -6,23 +6,13 @@
     "image_count": 12,
     "video_count": 2,
     "other_count": 0,
-    "first_date": "2026-12-03",
-    "latest_date": "2026-12-16",
+    "first_date": "2026-12-04",
+    "latest_date": "2026-12-17",
     "window_days": 14,
-    "generated_at": "2026-12-16T21:15:03.381Z",
-    "cached_at": "2026-12-16T21:15:03.381Z"
+    "generated_at": "2026-12-17T06:08:35.193Z",
+    "cached_at": "2026-12-17T06:08:35.193Z"
   },
   "entries": [
-    {
-      "date": "2026-12-03",
-      "title": "The Dragon’s Egg",
-      "explanation": "Here there be dragons? There are no actual dragons in space, but the featured image shows a beautiful emission nebula called the Dragon’s Egg. It earned this name due to its shape and closeness to another striking nebula known as the Dragons of Ara. What we see as the “ egg ” is gas that was ejected from the central star and is ionized by its radiation. This seemingly central star is still the object of active studies. It is a binary of two massive O-type stars, possibly the result of an earlier merger in a triple star system. They orbit each other so closely that they can’t be seen as individual stars through an ordinary telescope, but detailed observation of their combined light using spectroscopy allows us to tell them apart. In some East Asian stories, dragons protect treasures of wisdom instead of gold. The Dragon’s Egg is helping us to improve our knowledge of the fates and properties of massive stars. Tomorrow’s picture: it’s cold outside",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/dragon_egg.jpg?w=3702&h=3702&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/dragon_egg.jpg?w=3702&h=3702&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-12-04",
       "title": "Northern Mercury from BepiColombo",
@@ -150,6 +140,16 @@
       "media_type": "image",
       "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/11499.png?w=2042&h=2741&fit=clip",
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/11499.png?w=2042&h=2741&fit=clip",
+      "thumbnail_url": "",
+      "copyright": ""
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Geminids Between Winter Walnut Trees",
+      "explanation": "Do you make a wish when you see a shooting star? You could have made about fifty wishes per hour when the Geminids meteor shower peaked this year on the night of December 13. This composite image was taken in Torraño, Spain, one day before the peak. It combines almost three hours of total exposure time and nearly one thousand frames. The walnut trees in the foreground are bare, as suits them approaching the Northern Hemisphere ‘s winter. If you missed the peak, you may still be able to catch some stragglers tonight coming from the direction of the constellation of Gemini, the Twins, or you might look out for one of the next opportunities. Unusually for meteor showers, the Geminids are caused by dust grains from an asteroid, not by a comet. Asteroid 3200 Phaethon was named after the son of the sun god in Greek mythology, whose wish it was to drive the chariot of the sun for one day, with rather unfortunate results. Gallery: Geminids Meteor Shower of 2026 Tomorrow’s picture: what’s next?",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/Nogales_Geminidas.jpeg?w=6000&h=4000&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/Nogales_Geminidas.jpeg?w=6000&h=4000&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
     }
