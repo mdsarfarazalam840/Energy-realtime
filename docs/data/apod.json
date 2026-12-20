@@ -3,26 +3,16 @@
   "meta": {
     "source": "nasa-apod-cache",
     "count": 14,
-    "image_count": 12,
-    "video_count": 2,
+    "image_count": 13,
+    "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-12-06",
-    "latest_date": "2026-12-19",
+    "first_date": "2026-12-07",
+    "latest_date": "2026-12-20",
     "window_days": 14,
-    "generated_at": "2026-12-19T21:30:01.809Z",
-    "cached_at": "2026-12-19T21:30:01.810Z"
+    "generated_at": "2026-12-20T12:37:57.542Z",
+    "cached_at": "2026-12-20T12:37:57.542Z"
   },
   "entries": [
-    {
-      "date": "2026-12-06",
-      "title": "APOD: 2026 December 6: Parker: Sounds of the Solar Wind",
-      "explanation": "What does the solar wind sound like? A wind of fast moving particles blows out from our Sun, and although space transmits sound poorly, particle impact and variable-field data from NASA’s near-Sun Parker Solar Probe is being translated into sound. The disarming audio track of the featured video recounts several of these reverberations, including spooky-sounding plasma oscillations ( heard first ), hurricane-sounding whistler mode waves ( heard next ), and hard-to-describe dispersive chirping waves ( heard last ). Also impressive is the video’s time-lapse visual track which shows Parker’s view to the side of its sun shield, and where the planets Earth, Jupiter, Mercury and Venus appear in succession, interspersed with bursts of powerful cosmic ray s impacting the imager. The nature of the solar wind near Mercury is surprisingly different from near the Earth, and much study is underway to better understand the differences. Tomorrow’s picture: Andromeda Deep",
-      "media_type": "video",
-      "url": "https://science.nasa.gov/image-article/apod-2026-december-6-parker-sounds-of-the-solar-wind/",
-      "hdurl": "",
-      "thumbnail_url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/SolarWindSounds_Parker_first_frame.jpg?w=360&h=384&fit=clip",
-      "copyright": ""
-    },
     {
       "date": "2026-12-07",
       "title": "Deep Andromeda",
@@ -152,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/FisheyeSolargraphyPanorama360Milovanova.jpg?w=4397&h=4397&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
+    },
+    {
+      "date": "2026-12-20",
+      "title": "Solstice: A Year of California Sunsets",
+      "explanation": "Does the Sun always set in the same direction? No. As the months change, the direction toward the setting Sun changes, too. The featured image shows the direction of sunset every month from December 2024 to December 2025 as seen from Santa Monica, California, USA. The camera is always facing west, with north toward the right and south toward the left. Although the Sun always sets in the west in general, it sets furthest to the south of west on the December solstice, and furthest north of west on the June solstice. Tomorrow is the December solstice, the day of least sunlight in the Northern Hemisphere and of most sunlight in the Southern Hemisphere. Solar heating and stored energy in the Earth’s surface and atmosphere are near their lowest during winter, making the winter months usually the coldest of the year. On the brighter side, in the north, daylight hours will now increase every day until June. Tomorrow’s picture: galaxy barred",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/SunsetsCal_Wilhelm_2211.jpg?w=2211&h=4000&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/SunsetsCal_Wilhelm_2211.jpg?w=2211&h=4000&fit=clip",
+      "thumbnail_url": "",
+      "copyright": "Aaron Wilhelm"
     }
   ],
   "demo": false
