@@ -2,15 +2,15 @@
   "schema_version": 1,
   "meta": {
     "source": "nasa-apod-cache",
-    "count": 13,
+    "count": 14,
     "image_count": 12,
-    "video_count": 1,
+    "video_count": 2,
     "other_count": 0,
     "first_date": "2026-12-09",
-    "latest_date": "2026-12-21",
+    "latest_date": "2026-12-22",
     "window_days": 14,
-    "generated_at": "2026-12-22T00:49:20.592Z",
-    "cached_at": "2026-12-22T00:49:20.592Z"
+    "generated_at": "2026-12-22T14:22:18.455Z",
+    "cached_at": "2026-12-22T14:22:18.455Z"
   },
   "entries": [
     {
@@ -141,6 +141,16 @@
       "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/NGC1365_Bayliss.jpg?w=5300&h=4000&fit=clip",
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/NGC1365_Bayliss.jpg?w=5300&h=4000&fit=clip",
       "thumbnail_url": "",
+      "copyright": ""
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Stars Dance and Sing with Gaia",
+      "explanation": "How do stars move across the sky? ESA’s Gaia mission tracked the sky positions of billions of celestial objects over its 11-year mission. Today’s video shows the motion of 8000 randomly selected stars from 2014 to 2020. Two things determine their dance across the sky: 1) proper motion is a star’s movement across the sky due to its true path through the Milky Way, and 2) parallax is the apparent “twirl” caused by Gaia and Earth circling the Sun. Imagine riding a carousel and looking at a donut sign. That sign would appear to move left and right against the distant trees as you spin. That’s parallax! The actual motion of these stars is tiny — like watching a smartphone from 1,000 km (621 miles) away — and has been amplified over 100,000 times for this video. For the 100 brightest stars, parallax is captured by slow audio pulses, and proper motion by chord loudness. Tomorrow’s picture: a big bubble",
+      "media_type": "video",
+      "url": "https://science.nasa.gov/image-article/apod-2026-december-22-stars-dance-and-sing-with-gaia/",
+      "hdurl": "",
+      "thumbnail_url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/gaia-frame.png?w=1920&h=960&fit=clip",
       "copyright": ""
     }
   ],
