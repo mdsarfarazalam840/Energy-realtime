@@ -3,26 +3,16 @@
   "meta": {
     "source": "nasa-apod-cache",
     "count": 14,
-    "image_count": 12,
-    "video_count": 2,
+    "image_count": 13,
+    "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-12-09",
-    "latest_date": "2026-12-22",
+    "first_date": "2026-12-10",
+    "latest_date": "2026-12-23",
     "window_days": 14,
-    "generated_at": "2026-12-22T23:19:55.386Z",
-    "cached_at": "2026-12-22T23:19:55.386Z"
+    "generated_at": "2026-12-23T14:02:59.390Z",
+    "cached_at": "2026-12-23T14:02:59.390Z"
   },
   "entries": [
-    {
-      "date": "2026-12-09",
-      "title": "Gaia Discovers Thousands of Potential Exoplanets",
-      "explanation": "Has someone strung up holiday lights across the Milky Way? Today’s video depicts 963 twinkling lights, each associated with a potential exoplanet found by ESA ’s Gaia mission using the transit method. Each dot corresponds to a star system and each blink (exaggerated so we can see) corresponds to a planet passing in front of the star, blocking some of its light. The video is sped up to include 5.5 years of the mission. Over that time, Gaia revealed 9,600 potential planets throughout the Milky Way and the Magellanic Clouds. The majority were discovered with the astrometry method: the wobble of a star as it travels due to the gravitational pull of its planet(s). Only 6,500 exoplanets have been discovered using all detection methods since the first exoplanet discovery in 1992. With more and more exoplanet discoveries — from missions like TESS and Roman to backyard telescopes and enthusiastic citizen scientists — we are understanding more about how our Solar System fits in and why Earth is currently the only known planet to host life. Tomorrow’s picture: toward the galactic center",
-      "media_type": "video",
-      "url": "https://science.nasa.gov/image-article/apod-2026-december-9-gaia-discovers-thousands-of-potential-exoplanets/",
-      "hdurl": "",
-      "thumbnail_url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/aurora_variable_planetary_transits_offset_4K.jpg?w=4096&h=2048&fit=clip",
-      "copyright": "Credit: ESA/Gaia/DPAC – CC BY-SA 3.0 IGO. ​​​​​​ Acknowledgement: Patryk Kropacz (Adam Mickiewicz University, Poznań), Lukasz Wyrzykowski (Astronomical Observat"
-    },
     {
       "date": "2026-12-10",
       "title": "Toward the Galactic Center Roman",
@@ -151,6 +141,16 @@
       "url": "https://science.nasa.gov/image-article/apod-2026-december-22-stars-dance-and-sing-with-gaia/",
       "hdurl": "",
       "thumbnail_url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/gaia-frame.png?w=1920&h=960&fit=clip",
+      "copyright": ""
+    },
+    {
+      "date": "2026-12-23",
+      "title": "The Missing Corpse in SNR G156.2+5.7",
+      "explanation": "What is at the center of this supernova remnant? Typically, a nearby supernova remnant (SNR) is discovered with radio. When a star explodes, its expanding shock wave accelerates interstellar electrons to near light-speed! As these electrons spiral around magnetic fields, they radiate radio waves. Today’s visible-light image of SNR G156.2+5.7 required almost 400 hours of exposure. Glowing hydrogen creates the red asymmetric bubble, while wisps of ionized oxygen are seen in blue. This SNR’s unusually faint radio signature suggests it expanded into a “cavity” largely empty of interstellar gas and dust. Instead, it was discovered by ROSAT in X-rays. Massive stars have powerful winds that carve out bubbles in interstellar material, like the proposed cavity. Such a star would have exploded in a core-collapse supernova, leaving behind a neutron star or black hole. Neither has been found. Was the central object expelled? Does this mean SNR G156.2+5.7 comes from a different type of supernova? Or is there a missing, faint corpse lurking in its center? Tomorrow’s picture: lit up like a tree",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/SNR_G1562_57.png?w=1500&h=2245&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/SNR_G1562_57.png?w=1500&h=2245&fit=clip",
+      "thumbnail_url": "",
       "copyright": ""
     }
   ],
