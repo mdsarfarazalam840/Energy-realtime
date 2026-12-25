@@ -6,23 +6,13 @@
     "image_count": 13,
     "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-12-11",
-    "latest_date": "2026-12-24",
+    "first_date": "2026-12-12",
+    "latest_date": "2026-12-25",
     "window_days": 14,
-    "generated_at": "2026-12-24T23:05:50.053Z",
-    "cached_at": "2026-12-24T23:05:50.053Z"
+    "generated_at": "2026-12-25T06:28:55.024Z",
+    "cached_at": "2026-12-25T06:28:55.024Z"
   },
   "entries": [
-    {
-      "date": "2026-12-11",
-      "title": "Galaxies in the Furnace",
-      "explanation": "An example of violence on a cosmic scale, enormous lenticular galaxy NGC 1316 lies about 60 million light-years away toward Fornax, the southern constellation of the Furnace. Captured here in exquisite detail by the Nancy Grace Roman Space Telescope, astronomers suspect the giant galaxy of colliding with smaller neighbor NGC 1317 just above and left of the large galaxy’s center, and producing far flung star streams in loops and shells. Light from their close encounter would have reached Earth some 100 million years ago. In the sharp Roman image, the central regions of NGC 1316 and NGC 1317 appear separated by over 100,000 light-years. Complex dust lanes visible within also indicate that NGC 1316 is itself the result of a merger of galaxies in the distant past. Found on the outskirts of the Fornax galaxy cluster, NGC 1316 is known as Fornax A. One of the visually brightest of the Fornax cluster galaxies it is one of the strongest and largest celestial radio sources with radio emission extending well beyond this nearly one degree wide field-of-view. Brighter, foreground stars in the field are marked by Roman’s characteristic 12 spike diffraction pattern. Tomorrow’s picture: family portrait",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/2000x1321NGRST_Fornax.jpg?w=2000&h=1321&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/2000x1321NGRST_Fornax.jpg?w=2000&h=1321&fit=clip",
-      "thumbnail_url": "",
-      "copyright": "Image: NASA, STScI, Caltech/IPAC; Image"
-    },
     {
       "date": "2026-12-12",
       "title": "Phaethon’s Brood",
@@ -150,6 +140,16 @@
       "media_type": "image",
       "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/winter_ngc2264.jpg?w=864&h=1282&fit=clip",
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/winter_ngc2264.jpg?w=864&h=1282&fit=clip",
+      "thumbnail_url": "",
+      "copyright": ""
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Star Forming Region S106: The Celestial Snow Angel",
+      "explanation": "How does an angel get its wings? In this case, it all starts with a star. The featured image shows a star forming region called Sharpless 2-106 ( S106 ), observed in visible light by NASA ’s Hubble Space Telescope and the Subaru Telescope in Hawaii (shown in red, brown, and blue). The purple dots are X-ray sources observed with NASA’s Chandra X-ray Observatory. At the center there is a massive, hot star called IRS4 (Infrared Source 4). It has about 20 times the mass of our sun, lies at a distance of approximately 2000 light-years from Earth and it is estimated to be only about 100,000 years old. IRS4 will eventually go supernova and turn into a neutron star or a black hole. For now, the ultraviolet light of this star ionizes the gas around it, which shines as an emission nebula, shaping the wings of the Celestial Snow Angel. Tomorrow’s image: nuit étoilée",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/winter_sh2106.jpg?w=864&h=627&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/winter_sh2106.jpg?w=864&h=627&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
     }
