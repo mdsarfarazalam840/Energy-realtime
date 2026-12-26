@@ -6,23 +6,13 @@
     "image_count": 13,
     "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-12-12",
-    "latest_date": "2026-12-25",
+    "first_date": "2026-12-13",
+    "latest_date": "2026-12-26",
     "window_days": 14,
-    "generated_at": "2026-12-25T18:50:54.506Z",
-    "cached_at": "2026-12-25T18:50:54.506Z"
+    "generated_at": "2026-12-26T06:14:52.913Z",
+    "cached_at": "2026-12-26T06:14:52.913Z"
   },
   "entries": [
-    {
-      "date": "2026-12-12",
-      "title": "Phaethon’s Brood",
-      "explanation": "Based on its well-measured orbit, 3200 Phaethon (sounds like FAY-eh-thon) is recognized as the source of the meteoroid stream responsible for the annual Geminid Meteor Shower. Even though most meteor shower parents are comets, 3200 Phaethon is a known and closely tracked near-Earth asteroid with a 1.4 year orbital period. Rocky and sun-baked, its perihelion or closest approach to the Sun is well within the orbit of innermost planet Mercury. In this telescopic field of view, the asteroid’s rapid motion against background stars of the heroic constellation Perseus left a short trail during the two minute total exposure time. The faint parallel streaks of its meteoric children flashed much more quickly across the scene. The family portrait was recorded near the Geminid meteor shower’s very active peak on 2017 December 13. That was just three days before 3200 Phaethon’s historic close approach to planet Earth. This year, the night of December 13/14 should again see the peak of the Geminid Meteor Shower. But the next similar close approach of 3200 Phaethon to our fair planet isn’t expected until 2093. Watch: Geminid Meteor Shower Tomorrow’s picture: meteor MAGIC",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/MSato_Phaethon-and-Geminids-v1.jpg?w=1590&h=1077&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/MSato_Phaethon-and-Geminids-v1.jpg?w=1590&h=1077&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-12-13",
       "title": "Geminid Meteors over MAGIC Telescopes",
@@ -152,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/winter_sh2106.jpg?w=864&h=627&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
+    },
+    {
+      "date": "2026-12-26",
+      "title": "Starry Night by Jean-François Millet",
+      "explanation": "An atmospheric nocturnal landscape from around 1850, this oil painting is the work of French artist Jean-François Millet. It features a dramatic and astronomical dark night sky with shooting stars, also known as meteors, along with bright star Sirius in the constellation Canis Major on the left. Stars of the belt and sword of Orion shine at the right above a landscape with a path through the faintly lit countryside. The path leads toward trees and a cart in silhouette on the horizon. Millet was raised in a farming family in Normandy and is known for his paintings of rural scenes and peasant life. His Starry Night was painted after the artist moved to Barbizon, about 30 kilometers southeast of any 19th century light pollution from Paris, the original City of Light. Millet wrote to his brother, “If only you knew how beautiful the night is … the calm and grandeur of it are so awesome that I find that I actually feel overwhelmed.” Later, Dutch artist Vincent van Gogh, an admirer of Millet’s work, painted two moving starry nights. Tomorrow’s picture: meteor rain",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/ag-obj-52945-001-pub-large.jpg?w=1920&h=1543&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/ag-obj-52945-001-pub-large.jpg?w=1920&h=1543&fit=clip",
+      "thumbnail_url": "",
+      "copyright": "Digital reproduction: Yale University Art Gallery – Text Acknowledgement: Letty Bonnell"
     }
   ],
   "demo": false
