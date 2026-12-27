@@ -178,11 +178,11 @@ AEMO five-region NEM dispatch + ENTSO-E + Elecz
 The Databricks token stays in GitHub Actions secrets. The browser only reads
 static JSON files, so the page can be public without exposing credentials.
 
-A second, faster lane runs every five minutes:
+A second, faster lane runs every 30 minutes:
 
 ```
 AEMO dispatch + Elecz spot
-      │  live_feed.yml (every 5 min)
+      │  live_feed.yml (every 30 min)
       ▼
    Kafka ──► Databricks job ──► Delta ──► export_live_data.py
                                               │
@@ -372,7 +372,7 @@ python scripts/dashboard_shards.py docs/data/energy.json --out docs/data
 4. Run **Energy Market Data to Kafka**, then **Publish Dashboard Snapshot**
    from the Actions tab to verify the configured ingestion and publishing path.
 5. Run **Live Databricks Feed** once to publish `docs/data/live.json`. After
-   that the schedule keeps the tail fresh every five minutes.
+   that the schedule keeps the tail fresh every 30 minutes.
 6. Optional: deploy `workers/live` and put its URL in `data/live-config.json`
    for shared presence and a 15-second data path.
 

@@ -11,9 +11,11 @@ resources:
       name: crypto_kafka_job
 
       max_concurrent_runs: 1
+      # Do not queue overlapping triggers on Free Edition: a queue turns a busy
+      # period into back-to-back runs that burn the daily fair-use quota.
       queue:
-        enabled: true
-      timeout_seconds: 1800
+        enabled: false
+      timeout_seconds: 900
       performance_target: STANDARD
 
       tasks:
@@ -22,6 +24,6 @@ resources:
             warehouse_id: ${var.warehouse_id}
             file:
               path: ../src/sql/crypto_market_ingest.sql
-          timeout_seconds: 1500
-          max_retries: 2
+          timeout_seconds: 600
+          max_retries: 1
           min_retry_interval_millis: 30000

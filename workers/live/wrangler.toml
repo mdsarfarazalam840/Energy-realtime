@@ -34,7 +34,10 @@ binding = "LIVE_CACHE"
 id = "d659208acf384ac19e09613a6a081af8"
 
 [triggers]
-crons = ["*/5 * * * *"]
+# Every 30 minutes, aligned with the GitHub live lane: each tick warms the KV
+# cache and (when DISPATCH_ENABLED=1) dispatches live_feed.yml. A 5-minute cron
+# would multiply Databricks Free Edition compute and burn the daily quota.
+crons = ["*/30 * * * *"]
 
 [vars]
 # Public read-only market data. Narrow this to the Pages origin if you prefer.

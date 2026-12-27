@@ -19,14 +19,17 @@ resources:
       # One job, one table. Two overlapping runs would MERGE the same window
       # twice - harmless thanks to the merge keys, but pure wasted quota.
       max_concurrent_runs: 1
-      # Queue a trigger instead of failing it while a run is in flight.
+      # Free Edition: a queued trigger would start another run the moment the
+      # current one finishes, burning the daily quota without new data. Reject
+      # overlapping triggers; the next scheduled tick is the retry.
       queue:
-        enabled: true
-      # A run that cannot make progress should die in 30 minutes, not hold
+        enabled: false
+      # A run that cannot make progress should die in 15 minutes, not hold
       # quota until the next day's reset.
-      timeout_seconds: 1800
+      timeout_seconds: 900
       # Job-level `max_retries` / `retry_on_timeout` are rejected by this CLI's
-      # bundle schema, so retries live on the task.
+      # bundle schema, so retries live on the task. One retry, not two: a Free
+      # Edition quota block fails again immediately.
       performance_target: STANDARD
 
       tasks:
@@ -35,6 +38,6 @@ resources:
             warehouse_id: ${var.warehouse_id}
             file:
               path: ../src/sql/energy_prices_ingest.sql
-          timeout_seconds: 1500
-          max_retries: 2
+          timeout_seconds: 600
+          max_retries: 1
           min_retry_interval_millis: 30000

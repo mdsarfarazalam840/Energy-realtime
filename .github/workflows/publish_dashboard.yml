@@ -7,7 +7,10 @@ name: Publish Dashboard Snapshot
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    # 4x/day safety net for a missed workflow_run. The normal path is
+    # workflow_run below, so the snapshot publishes right after the 2-hourly
+    # producer+ingest run instead of querying Databricks twice an hour.
+    - cron: "23 */6 * * *"
   workflow_dispatch:
   workflow_run:
     workflows: ["Energy Market Data to Kafka"]
@@ -58,14 +61,36 @@ jobs:
           test -n "$DATABRICKS_WAREHOUSE_ID" || { echo "::error::Set repository variable DATABRICKS_WAREHOUSE_ID"; exit 1; }
 
       - name: Export snapshot from Databricks
-        run: python scripts/export_dashboard_data.py --wait-new-data "$ENERGY_WAIT_NEW_DATA"
+        id: export_energy
+        run: |
+          set +e
+          python scripts/export_dashboard_data.py --wait-new-data "$ENERGY_WAIT_NEW_DATA"
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            echo "::warning::Databricks compute is temporarily unavailable (Free Edition quota or paused workspace). Skipping this publication; the last published snapshot stays live."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
 
       - name: Export crypto snapshot from Databricks
+        if: steps.export_energy.outputs.skipped != 'true'
         continue-on-error: true
-        run: python scripts/export_crypto_data.py --window-days 7 --max-rows 20000
+        run: |
+          set +e
+          python scripts/export_crypto_data.py --window-days 7 --max-rows 20000
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            echo "::warning::Databricks compute is temporarily unavailable; skipping the crypto export."
+            exit 0
+          fi
+          exit "$code"
 
       - name: Commit snapshot when it changed
         id: commit
+        if: steps.export_energy.outputs.skipped != 'true'
         run: |
           set -euo pipefail
           # generated_at and query timings move every run. Compare only the payload

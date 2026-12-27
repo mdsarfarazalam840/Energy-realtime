@@ -40,6 +40,8 @@ from typing import Any
 try:
     from export_dashboard_data import (  # type: ignore[import-not-found]
         DEFAULT_TABLE,
+        EXIT_DATABRICKS_UNAVAILABLE,
+        DatabricksUnavailable,
         ExportError,
         SqlClient,
         env,
@@ -53,6 +55,8 @@ except ModuleNotFoundError:  # Running from the repository root.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from export_dashboard_data import (  # type: ignore[no-redef]
         DEFAULT_TABLE,
+        EXIT_DATABRICKS_UNAVAILABLE,
+        DatabricksUnavailable,
         ExportError,
         SqlClient,
         env,
@@ -168,6 +172,9 @@ def main(argv: list[str] | None = None) -> int:
         if stats["truncated"]:
             log(f"warning: query hit the {args.max_rows} row cap")
         return 0
+    except DatabricksUnavailable as exc:
+        log(f"warning: {exc}")
+        return EXIT_DATABRICKS_UNAVAILABLE
     except ExportError as exc:
         log(f"error: {exc}")
         return 1

@@ -2,11 +2,10 @@ name: Crypto Market Data to Kafka
 
 on:
   schedule:
-    # Every 15 minutes, not 5. CoinGecko rades move on a minute scale, but each
-    # trigger costs a serverless task start, and Free Edition shuts compute down
-    # for the whole day once its fair-use quota runs out. 15 minutes is a third
-    # of the quota for a 3x coarser crypto tick.
-    - cron: '*/15 * * * *'
+    # Hourly, not every 15 minutes. Each trigger starts serverless compute and
+    # the Free Edition fair-use quota shuts the org's compute down once spent.
+    # One hour keeps the 7-day crypto history useful at a quarter of the cost.
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       coins:
@@ -69,9 +68,18 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         # --wait so a broken run fails this workflow instead of passing silently.
+        # Exit 75 = Free Edition compute temporarily unavailable; skip the tick.
         run: |
+          set +e
           python scripts/trigger_databricks_job.py \
             --job-name crypto_kafka_job \
             --skip-if-running \
             --wait \
             --max-wait-seconds 420
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            echo "::warning::Databricks compute is temporarily unavailable (Free Edition quota or paused workspace). Skipping this trigger; the next scheduled run will retry."
+            exit 0
+          fi
+          exit "$code"

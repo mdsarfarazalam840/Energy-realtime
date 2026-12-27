@@ -107,11 +107,19 @@ jobs:
           # The job id is resolved from the bundle by name. The old
           # FLIGHTS_DATABRICKS_JOB_ID variable pointed at a job that no longer
           # exists, so it is deliberately NOT passed as an override.
+          set +e
           python scripts/trigger_databricks_job.py \
             --job-name flights_kafka_job \
             --skip-if-running \
             --wait \
             --max-wait-seconds 1200
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            echo "::warning::Databricks compute is temporarily unavailable; the MotherDuck bridge still runs from Kafka."
+            exit 0
+          fi
+          exit "$code"
 
       - name: Bridge Kafka to MotherDuck
         env:
