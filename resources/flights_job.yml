@@ -12,9 +12,10 @@ resources:
       name: flights_kafka_job
 
       max_concurrent_runs: 1
+      # No queue on Free Edition: the seven daily snapshots should not stack.
       queue:
-        enabled: true
-      timeout_seconds: 3600
+        enabled: false
+      timeout_seconds: 1200
       performance_target: STANDARD
 
       tasks:
@@ -23,6 +24,6 @@ resources:
             warehouse_id: ${var.warehouse_id}
             file:
               path: ../src/sql/flights_positions_ingest.sql
-          timeout_seconds: 3000
-          max_retries: 2
+          timeout_seconds: 900
+          max_retries: 1
           min_retry_interval_millis: 60000

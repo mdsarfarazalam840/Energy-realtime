@@ -1,11 +1,10 @@
 name: Publish Crypto Dashboard Snapshot
 
 on:
-  schedule:
-    - cron: '7,37 * * * *'   # twice an hour, offset from energy publish
-  workflow_run:
-    workflows: ["Crypto Market Data to Kafka"]
-    types: [completed]
+  # Manual-only: publish_dashboard.yml already exports docs/data/crypto.json
+  # after every energy publish run, so scheduling this workflow too doubled
+  # the Databricks queries for the same file. Run it by hand for a crypto-only
+  # refresh.
   workflow_dispatch:
 
 permissions:
@@ -43,11 +42,19 @@ jobs:
       # started by the Statement Execution API on the first query.
       - name: Export crypto snapshot from Databricks
         run: |
+          set +e
           python scripts/export_crypto_data.py \
             --window-days "${CRYPTO_WINDOW_DAYS}" \
             --max-rows "${CRYPTO_MAX_ROWS}" \
             --out "${CRYPTO_OUT}" \
             --max-wait "${CRYPTO_MAX_WAIT}"
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            echo "::warning::Databricks compute is temporarily unavailable; keeping the previous crypto.json."
+            exit 0
+          fi
+          exit "$code"
 
       - name: Commit changed snapshot
         run: |

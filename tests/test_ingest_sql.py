@@ -100,6 +100,22 @@ def test_flights_prunes_to_new_snapshots_only():
     assert "snapshot_id >= (" in sql
 
 
+def test_energy_and_crypto_prune_to_newer_rows_only():
+    """The MERGE source must not carry the whole 3-day Kafka retention."""
+    for name in ("energy_prices_ingest.sql", "crypto_market_ingest.sql"):
+        sql = read(name)
+        assert "LEFT JOIN (" in sql, name
+        assert "max(to_timestamp(timestamp)) AS max_ts" in sql, name
+        assert "to_timestamp(k.msg.timestamp) >= seen.max_ts" in sql, name
+
+    energy = read("energy_prices_ingest.sql")
+    # Per-source cutoff: ENTSO-E day-ahead timestamps are in the future, so a
+    # single global max would prune every AEMO/Elecz real-time row.
+    assert "GROUP BY source, zone" in energy
+    crypto = read("crypto_market_ingest.sql")
+    assert "GROUP BY coin_id" in crypto
+
+
 def test_merge_keys_match_the_message_contract():
     assert "ON  t.timestamp = s.timestamp" in read("energy_prices_ingest.sql")
     assert "AND t.zone = s.zone" in read("energy_prices_ingest.sql")

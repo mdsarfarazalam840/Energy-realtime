@@ -44,6 +44,23 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
+
+try:
+    from databricks_errors import (
+        EXIT_DATABRICKS_UNAVAILABLE,
+        DatabricksUnavailable,
+        is_temporary_unavailable,
+        unavailable_message,
+    )
+except ModuleNotFoundError:  # Imported from the repository root.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from databricks_errors import (  # type: ignore[no-redef]
+        EXIT_DATABRICKS_UNAVAILABLE,
+        DatabricksUnavailable,
+        is_temporary_unavailable,
+        unavailable_message,
+    )
 
 
 def fail(message: str, code: int = 1) -> int:
@@ -80,7 +97,9 @@ class EnvApi:
             with urllib.request.urlopen(req, timeout=60) as response:
                 body = response.read().decode()
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode()[:400]
+            detail = exc.read().decode()[:800]
+            if is_temporary_unavailable(detail):
+                raise DatabricksUnavailable(unavailable_message(detail)) from exc
             raise RuntimeError(f"{method} {path} -> HTTP {exc.code}: {detail}") from exc
         return json.loads(body) if body.strip() else {}
 
@@ -194,6 +213,30 @@ def print_task_output(run_id: int) -> None:
                 print(f"  fix: {error.split('Create it with:')[-1].strip()[:200]}")
 
 
+def run_error_text(run_id: int) -> str:
+    """Collect task error text for a failed run (e.g. warehouse quota errors)."""
+    try:
+        run = api("GET", f"/api/2.1/jobs/runs/get?run_id={run_id}")
+    except RuntimeError:
+        return ""
+    parts: list[str] = []
+    for task in run.get("tasks", []):
+        task_run = task.get("run_id")
+        if not task_run:
+            continue
+        try:
+            output = api("GET", f"/api/2.1/jobs/runs/get-output?run_id={task_run}")
+        except RuntimeError:
+            continue
+        error = (output.get("error") or "").strip()
+        if error:
+            parts.append(error)
+        result = (output.get("notebook_output") or {}).get("result")
+        if result:
+            parts.append(str(result))
+    return "\n".join(parts)
+
+
 def main(argv: list[str] | None = None) -> int:
     global _API
 
@@ -218,6 +261,17 @@ def main(argv: list[str] | None = None) -> int:
     has_env = bool(os.environ.get("DATABRICKS_HOST") and os.environ.get("DATABRICKS_TOKEN"))
     _API = EnvApi() if has_env and not args.profile else SdkApi(args.profile or "DEFAULT")
 
+    try:
+        return _run(args)
+    except DatabricksUnavailable as exc:
+        # Free Edition fair-use quota or a paused workspace: warn and let the
+        # caller skip this tick instead of retrying in a hot loop.
+        prefix = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "warning: "
+        print(f"{prefix}{exc}")
+        return EXIT_DATABRICKS_UNAVAILABLE
+
+
+def _run(args: argparse.Namespace) -> int:
     if args.job_id:
         job_id = int(args.job_id)
     else:
@@ -281,6 +335,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"run {run_id} succeeded")
                 return 0
             message = (state.get("state_message") or "").strip().splitlines()
+            full_message = "\n".join(message)
+            if not is_temporary_unavailable(full_message):
+                full_message = f"{full_message}\n{run_error_text(run_id)}"
+            if is_temporary_unavailable(full_message):
+                raise DatabricksUnavailable(unavailable_message(full_message))
             print(f"::warning::run {run_id} ended {line}")
             if message:
                 print(message[0][:500])

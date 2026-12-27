@@ -34,13 +34,28 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import requests
-
 from dashboard_shards import ShardError, write_shards
+
+try:
+    from databricks_errors import (
+        EXIT_DATABRICKS_UNAVAILABLE,
+        DatabricksUnavailable,
+        is_temporary_unavailable,
+        unavailable_message,
+    )
+except ModuleNotFoundError:  # Running from the repository root.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from databricks_errors import (  # type: ignore[no-redef]
+        EXIT_DATABRICKS_UNAVAILABLE,
+        DatabricksUnavailable,
+        is_temporary_unavailable,
+        unavailable_message,
+    )
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = ROOT / "docs" / "data" / "energy.json"
@@ -57,7 +72,7 @@ class ExportError(RuntimeError):
 
 
 def log(message: str) -> None:
-    stamp = datetime.now(timezone.utc).strftime("%H:%M:%S")
+    stamp = datetime.now(UTC).strftime("%H:%M:%S")
     print(f"[{stamp}] {message}", flush=True)
 
 
@@ -85,7 +100,7 @@ def quote_identifier(name: str) -> str:
 def iso_utc(ms: int | None) -> str | None:
     if ms is None:
         return None
-    return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return datetime.fromtimestamp(ms / 1000, tz=UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 class SqlClient:
@@ -103,9 +118,79 @@ class SqlClient:
                 "Content-Type": "application/json",
             }
         )
+        self._warehouse_ready = False
+
+    def ensure_warehouse(self, timeout: int = 120) -> str:
+        """Make sure the SQL warehouse is RUNNING before a statement is sent.
+
+        Databricks normally starts a stopped warehouse automatically on the
+        first statement, but on Free Edition that first call comes back as a
+        raw HTTP 400 ("The request could not be processed by the warehouse")
+        when the warehouse is paused. Starting it explicitly and polling the
+        state turns that into one clear, classified outcome.
+        """
+        path = f"/api/2.0/sql/warehouses/{self.warehouse_id}"
+        try:
+            info = self._request("GET", path, attempts=2)
+        except DatabricksUnavailable:
+            raise
+        except ExportError as exc:
+            log(f"warning: could not read warehouse state ({exc}); trying the statement API anyway")
+            return "UNKNOWN"
+
+        state = str(info.get("state") or "UNKNOWN").upper()
+        if state == "RUNNING":
+            return state
+        if state in {"DELETED", "DELETING"}:
+            raise ExportError(f"SQL warehouse {self.warehouse_id} is {state}; check DATABRICKS_WAREHOUSE_ID")
+
+        log(f"warehouse {self.warehouse_id} is {state}; requesting start")
+        started = time.monotonic()
+        start_attempted = False
+        deadline = started + max(timeout, 30)
+        while time.monotonic() < deadline:
+            if state == "STOPPED" and not start_attempted:
+                start_attempted = True
+                try:
+                    self._request("POST", f"{path}/start", attempts=1)
+                except DatabricksUnavailable:
+                    raise
+                except ExportError as exc:
+                    log(f"warning: warehouse start call failed ({exc}); polling state")
+            elif state == "RUNNING":
+                log(f"warehouse is RUNNING after {time.monotonic() - started:.0f}s")
+                return state
+            elif state in {"DELETED", "DELETING"}:
+                raise ExportError(f"SQL warehouse {self.warehouse_id} is {state}")
+            try:
+                info = self._request("GET", path, attempts=1)
+            except DatabricksUnavailable:
+                raise
+            except ExportError as exc:
+                log(f"warning: warehouse state poll failed ({exc})")
+                break
+            state = str(info.get("state") or "UNKNOWN").upper()
+            if state == "RUNNING":
+                log(f"warehouse is RUNNING after {time.monotonic() - started:.0f}s")
+                return state
+            if state == "STOPPED":
+                # The previous start did not take; try once more before giving up.
+                try:
+                    self._request("POST", f"{path}/start", attempts=1)
+                except DatabricksUnavailable:
+                    raise
+                except ExportError as exc:
+                    log(f"warning: warehouse restart call failed ({exc})")
+            time.sleep(5)
+
+        log(f"warning: warehouse did not report RUNNING within {timeout}s (state={state})")
+        return state
 
     def query(self, sql: str, label: str = "query") -> tuple[list[dict[str, Any]], dict[str, Any]]:
         started = time.monotonic()
+        if not self._warehouse_ready:
+            self.ensure_warehouse()
+            self._warehouse_ready = True
         payload = {
             "statement": sql,
             "warehouse_id": self.warehouse_id,
@@ -130,6 +215,8 @@ class SqlClient:
         if status != TERMINAL_OK:
             error = (body.get("status") or {}).get("error") or {}
             detail = error.get("message") or f"state={status}"
+            if is_temporary_unavailable(detail) or is_temporary_unavailable(str(error)):
+                raise DatabricksUnavailable(unavailable_message(detail))
             raise ExportError(f"{label} failed: {detail}")
 
         manifest = body.get("manifest") or {}
@@ -179,10 +266,26 @@ class SqlClient:
         for attempt in range(1, attempts + 1):
             try:
                 response = self.session.request(method, url, json=json, timeout=120)
-                if response.status_code in {429, 500, 502, 503, 504}:
-                    raise requests.HTTPError(f"HTTP {response.status_code}", response=response)
                 if response.status_code >= 400:
                     snippet = response.text[:500].replace("\n", " ")
+                    temporary = is_temporary_unavailable(response.text)
+                    retryable = response.status_code in {429, 500, 502, 503, 504} or temporary
+                    if retryable:
+                        if attempt == attempts:
+                            if temporary:
+                                raise DatabricksUnavailable(
+                                    unavailable_message(
+                                        f"{method} {path} -> HTTP {response.status_code}: {snippet}"
+                                    )
+                                )
+                            raise requests.HTTPError(f"HTTP {response.status_code}", response=response)
+                        wait = min(2 ** attempt, 20)
+                        log(
+                            f"retry {attempt}/{attempts - 1} in {wait}s "
+                            f"(HTTP {response.status_code}: {snippet[:120]})"
+                        )
+                        time.sleep(wait)
+                        continue
                     raise ExportError(f"{method} {path} -> HTTP {response.status_code}: {snippet}")
                 return response.json()
             except (requests.RequestException, ValueError) as exc:
@@ -192,6 +295,9 @@ class SqlClient:
                 wait = min(2 ** attempt, 20)
                 log(f"retry {attempt}/{attempts - 1} in {wait}s ({exc})")
                 time.sleep(wait)
+        detail = str(last_error)
+        if is_temporary_unavailable(detail):
+            raise DatabricksUnavailable(unavailable_message(detail))
         raise ExportError(f"{method} {path} failed: {last_error}")
 
 
@@ -355,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
         if not points:
             raise ExportError("table returned no usable price rows")
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         latest_ms = max(point["t"] for point in points)
         first_ms = min(point["t"] for point in points)
         sources = sorted({point["s"] for point in points})
@@ -417,6 +523,9 @@ def main(argv: list[str] | None = None) -> int:
         if age_min > 120:
             log(f"warning: newest row is {age_min:.0f} min old; check the ingest job")
         return 0
+    except DatabricksUnavailable as exc:
+        log(f"warning: {exc}")
+        return EXIT_DATABRICKS_UNAVAILABLE
     except (ExportError, ShardError) as exc:
         log(f"error: {exc}")
         return 1

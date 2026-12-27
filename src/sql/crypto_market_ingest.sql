@@ -5,20 +5,22 @@
 -- is supported and verified against this Aiven service.
 --
 -- Crypto is the highest-frequency producer (one message per coin per run,
--- ~119 messages every 15 minutes) and re-reading the 3-day window is cheap
--- (~33k rows worst case), so no extra pruning is needed here.
+-- ~119 messages every 15 minutes). read_kafka still scans the <= 3-day
+-- retention, but the MERGE only receives rows at or newer than the newest
+-- timestamp already stored for that coin_id (LEFT JOIN prune below), so a
+-- re-read of unchanged history does not grow the merge source to ~33k rows.
 
 MERGE INTO workspace.default.crypto_market_realtime AS t
 USING (
   SELECT timestamp, coin_id, symbol, name, price, market_cap, volume_24h,
          change_24h, market_rank, trending, trending_rank, source
   FROM (
-    SELECT d.timestamp, d.coin_id, d.symbol, d.name, d.price, d.market_cap,
-           d.volume_24h, d.change_24h, d.market_rank, d.trending,
-           d.trending_rank, d.source,
+    SELECT msg.timestamp, msg.coin_id, msg.symbol, msg.name, msg.price, msg.market_cap,
+           msg.volume_24h, msg.change_24h, msg.market_rank, msg.trending,
+           msg.trending_rank, msg.source,
            row_number() OVER (
-             PARTITION BY d.timestamp, d.coin_id
-             ORDER BY d.market_rank
+             PARTITION BY msg.timestamp, msg.coin_id
+             ORDER BY msg.market_rank
            ) AS rn
     FROM (
       SELECT from_json(
@@ -27,7 +29,7 @@ USING (
                 price DOUBLE, market_cap DOUBLE, volume_24h DOUBLE,
                 change_24h DOUBLE, market_rank INT, trending INT,
                 trending_rank INT, source STRING'
-             ) AS d
+             ) AS msg
       FROM read_kafka(
         bootstrapServers => secret('kafka-scope', 'kafka-bootstrap'),
         subscribe => 'crypto-market',
@@ -45,11 +47,19 @@ USING (
         `kafka.request.timeout.ms` => '20000',
         `kafka.session.timeout.ms` => '10000'
       )
-    )
-    WHERE d.coin_id IS NOT NULL
-      AND d.price IS NOT NULL
-      AND d.price >= 0
-  )
+    ) k
+    LEFT JOIN (
+      SELECT coin_id AS seen_coin_id,
+             max(to_timestamp(timestamp)) AS max_ts
+      FROM workspace.default.crypto_market_realtime
+      GROUP BY coin_id
+    ) seen
+      ON seen.seen_coin_id = k.msg.coin_id
+    WHERE k.msg.coin_id IS NOT NULL
+      AND k.msg.price IS NOT NULL
+      AND k.msg.price >= 0
+      AND (seen.max_ts IS NULL OR to_timestamp(k.msg.timestamp) >= seen.max_ts)
+  ) deduped
   WHERE rn = 1
 ) AS s
 ON  t.timestamp = s.timestamp

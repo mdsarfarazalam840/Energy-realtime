@@ -211,7 +211,7 @@ The runtime diagram shows where data moves; this map shows where that behavior l
 | Component | Source | Responsibility |
 |---|---|---|
 | Market producer | `producer_dual.py` | Fetch AEMO five-minute NEM dispatch prices, ENTSO-E day-ahead prices, and Elecz DE spot; normalize and produce to Kafka |
-| Live producer | `.github/workflows/live_feed.yml` | Refresh AEMO dispatch and Elecz DE spot every five minutes without spending the ENTSO-E quota |
+| Live producer | `.github/workflows/live_feed.yml` | Refresh AEMO dispatch and Elecz DE spot every 30 minutes without spending the ENTSO-E quota |
 | Kafka topic | Aiven Kafka | Durable buffer for all market price readings; topic `energy-prices` |
 | Databricks job | `src/sql/energy_prices_ingest.sql`, `resources/energy_job.yml` | SQL task: read Kafka with `read_kafka` + `secret()` and `MERGE` new price rows into Delta |
 | Delta table | `workspace.default.energy_prices_realtime` | Price history in Unity Catalog, idempotent on `(timestamp, zone, source)` |
@@ -353,21 +353,21 @@ The data flow is generated from [`docs/diagrams/specs/dataflow.json`](docs/diagr
 
 | Workflow | Trigger | Cadence | Purpose |
 |---|---|---|---|
-| **Live Databricks Feed** | `schedule` + `workflow_dispatch` (also dispatchable by the relay) | `*/5 * * * *` | Produce AEMO dispatch and Elecz spot, trigger ingest, wait for the run, publish `docs/data/live.json` |
-| **Energy Market Data to Kafka** | `schedule` + `workflow_dispatch` | `*/30 * * * *` | Fetch the full feed (ENTSO-E day-ahead included), produce to Kafka, trigger the Databricks job |
-| **Publish Dashboard Snapshot** | `schedule` + `workflow_dispatch` + `workflow_run` | `7,37 * * * *` | Export a fresh 30-day snapshot, commit only when the payload changed |
+| **Live Databricks Feed** | `schedule` + `workflow_dispatch` (also dispatchable by the relay) | `*/30 * * * *` | Produce AEMO dispatch and Elecz spot, trigger ingest, wait for the run, publish `docs/data/live.json` |
+| **Energy Market Data to Kafka** | `schedule` + `workflow_dispatch` | `10 */2 * * *` | Fetch the full feed (ENTSO-E day-ahead included), produce to Kafka, trigger the Databricks job |
+| **Publish Dashboard Snapshot** | `schedule` + `workflow_dispatch` + `workflow_run` | `23 */6 * * *` (plus `workflow_run`) | Export a fresh 30-day snapshot, commit only when the payload changed |
 | **Flights Data to Kafka** | `schedule` + `workflow_dispatch` | `17 0,3,7,10,14,17,21 * * *` | Fetch one adsb.lol grid snapshot, produce `flights-positions`, trigger the flights ingest, bridge the topic into MotherDuck |
 
-The live lane is additive. It only refreshes the feeds that actually change inside a five-minute window, so ENTSO-E's day-ahead quota is not spent by the fast loop. The 30-minute workflow remains the full-feed path.
+The live lane is additive. It only refreshes the feeds that actually change inside a five-minute window, so ENTSO-E's day-ahead quota is not spent by the fast loop. The 2-hourly workflow remains the full-feed path. Cadences are deliberately conservative because Databricks Free Edition shuts compute down for the rest of the day once its fair-use quota is spent; every workflow also treats exit code `75` from the trigger/exporters as "compute temporarily unavailable" and skips the tick with a warning instead of failing.
 
-GitHub's scheduler is best effort: a five-minute cron can start late under load. The relay in `workers/live/` is deployed at `https://voltscope-live.md-sarfarazalam840.workers.dev`; it serves shared presence today and can dispatch `live_feed.yml` plus serve the newest rows with a 20-second cache once its Databricks secrets are set.
+GitHub's scheduler is best effort: a cron can start late under load. The relay in `workers/live/` is deployed at `https://voltscope-live.md-sarfarazalam840.workers.dev`; it serves shared presence today and can dispatch `live_feed.yml` plus serve the newest rows with a 20-second cache once its Databricks secrets are set.
 
 
 The publish workflow waits up to 420 seconds for a row newer than the published snapshot when it is triggered by the producer workflow. If no fresh row arrives, it publishes the latest available snapshot and logs a warning. It also warns when the newest row is more than 120 minutes old.
 
 ```mermaid
 flowchart TD
-  A["Cron :07 / :37<br/>or workflow_run"] --> B{"DATABRICKS_HOST<br/>DATABRICKS_TOKEN<br/>DATABRICKS_WAREHOUSE_ID?"}
+  A["Cron :23 */6<br/>or workflow_run"] --> B{"DATABRICKS_HOST<br/>DATABRICKS_TOKEN<br/>DATABRICKS_WAREHOUSE_ID?"}
   B -- missing --> X["Exit 2<br/>configuration error"]
   B -- present --> C{"Newer row than<br/>published snapshot?"}
   C -- yes --> D["Query 30-day window"]
@@ -387,7 +387,7 @@ Two independent paths add freshness on top of the static snapshot:
 
 ```mermaid
 flowchart LR
-  L["live_feed.yml<br/>every 5 min"] --> K["Kafka fast markets"]
+  L["live_feed.yml<br/>every 30 min"] --> K["Kafka fast markets"]
   L --> J["Databricks run-now"]
   J --> T[("Delta table")]
   T --> E["export_live_data.py"]
@@ -715,9 +715,9 @@ python scripts/dashboard_shards.py docs/data/energy.json --out docs/data
 Energy-realtime/
 ├── .github/
 │   └── workflows/
-│       ├── dual_to_kafka.yml          # 30-minute full producer + Databricks trigger
+│       ├── dual_to_kafka.yml          # 2-hourly full producer + Databricks trigger
 │       ├── flights_to_kafka.yml       # adsb.lol snapshot → Kafka → Databricks → MotherDuck
-│       ├── live_feed.yml              # 5-minute live producer + ingest + live.json
+│       ├── live_feed.yml              # 30-minute live producer + ingest + live.json
 │       ├── dashboard-quality.yml      # static dashboard load and UI tests
 │       └── publish_dashboard.yml      # snapshot export + guarded commit
 ├── docs/                              # GitHub Pages root
@@ -1028,8 +1028,8 @@ and the variable that drives it (follow the contributor checklist below).
 
 Matching CLI flags: `--zone`, `--aemo-regions`, `--entsoe-zones`,
 `--elecz-zones`, `--lookback-hours`, `--live`, `--dry-run`, `--list-zones`.
-`--live` is what the five-minute workflow uses: AEMO dispatch plus Elecz spot,
-skipping ENTSO-E so its quota is not spent every five minutes.
+`--live` is what the 30-minute fast-lane workflow uses: AEMO dispatch plus Elecz
+spot, skipping ENTSO-E so its quota is not spent every half hour.
 
 ### Energy exporters (`scripts/export_dashboard_data.py`, `scripts/export_live_data.py`)
 
@@ -1193,7 +1193,7 @@ Worker **variables** live in `workers/live/wrangler.toml` under `[vars]`:
 | `LIVE_WINDOW_HOURS` | `6` | How far back the proxy query reaches |
 | `LIVE_LIMIT` | `2000` | Row cap for the proxy response |
 | `LIVE_TTL_SECONDS` | `20` | KV cache lifetime per query |
-| `DISPATCH_ENABLED` | `0` | `1` lets the Worker dispatch `live_feed.yml` on the five-minute cron |
+| `DISPATCH_ENABLED` | `0` | `1` lets the Worker dispatch `live_feed.yml` on its 30-minute cron |
 | `GITHUB_REPO` | `mdsarfarazalam840/Energy-realtime` | Repository to dispatch into |
 | `GITHUB_WORKFLOW` | `live_feed.yml` | Workflow file for dispatch |
 | `GITHUB_REF` | `main` | Ref to dispatch on |
@@ -1438,6 +1438,9 @@ The dashboard is a single static page. All state lives in the browser and, when 
 | `Cannot read secret kafka-scope/kafka-bootstrap` | The Aiven service was recreated and the host was never stored | `databricks secrets put-secret kafka-scope kafka-bootstrap` with the new `host:port` |
 | Job succeeds but writes 0 rows | Checkpoint offsets come from an older service | `python scripts/reset_kafka_checkpoints.py --force`, with the streams stopped |
 | Job fails with `INTERNAL_ERROR`, no traceback | Free Edition fair-use quota: compute is shut down for the rest of the day | Wait for the reset; keep the cadence in `.github/workflows/*` and the timeouts in `resources/*.yml` so the quota is not spent on runs that start tasks they do not need |
+| Trigger logs `run-now -> HTTP 404 FEATURE_DISABLED` ("Triggering new runs ... is currently disabled temporarily") | Free Edition fair-use quota exhausted: job runs are disabled for the org until the quota resets | Wait for the quota reset (usually next day; a month in extreme cases). The workflows now exit `75`, log a warning, and skip the tick instead of retrying. Do not loop; reduce cadence if it recurs |
+| Exporter returns `400` on `/api/2.0/sql/statements` ("The request could not be processed by the warehouse") or warehouse start returns `RESOURCE_EXHAUSTED` | Free Edition quota, or the workspace was paused after roughly 4 days without a browser sign-in | Open the workspace in a browser, go to **SQL Warehouses**, start it, and run `SELECT 1` in the SQL editor. CLI/API activity does not reset the inactivity clock. The exporters now start a stopped warehouse explicitly and return `75` when it cannot start |
+| Trigger/exporter exits `75` | Databricks compute is temporarily unavailable (Free Edition quota or paused workspace); the workflow warns and keeps the previous snapshot live | Not a bug: check the warning, recover as above, and let the next scheduled run retry |
 | Databricks job fails immediately | Secret scope or volume missing | Create `kafka-scope` and the Unity Catalog volumes |
 | Exporter exits `2` | Missing `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, or `DATABRICKS_WAREHOUSE_ID` | Set the secret/variable; rerun |
 | Exporter returns `401` / `403` | Expired or under-scoped token | Rotate the token; confirm warehouse access |
@@ -1476,8 +1479,9 @@ Full runbook: [`docs/kafka-free-tier.md`](docs/kafka-free-tier.md).
 
 ### Cost and limits
 
-- **GitHub Actions**: free minutes depend on the repository plan; the producer runs for a few minutes every 30 minutes.
-- **Live lane**: the five-minute workflow adds one producer run, one Databricks job, and one small commit per changed interval. On a public repository the runner minutes are free, but Databricks compute is not.
+- **GitHub Actions**: free minutes depend on the repository plan; the producer runs for a few minutes every 2 hours.
+- **Live lane**: the 30-minute workflow adds one producer run, one Databricks job, and one small commit per changed interval. On a public repository the runner minutes are free, but Databricks compute is not. The schedules were reduced from 5–30 minutes because Databricks Free Edition shuts compute down once its daily fair-use quota is spent.
+- **Databricks Free Edition availability**: no SLA. The fair-use quota can disable compute for the rest of the day (or a month in extreme cases), and a workspace left without a browser sign-in for about four days can refuse to start its SQL warehouse for scheduled callers. The code classifies these responses, exits `75` (warn + skip), and keeps the last published snapshot live; it cannot avoid the quota or the inactivity pause itself.
 - **GitHub Pages**: static hosting is free for public repositories, subject to GitHub's published limits.
 - **Aiven Kafka** and **Databricks** are external services and bill according to their own plans. The Databricks Free Edition has compute and volume limits.
 - The exporter caps history at **30 days** and **80,000 rows** by default.
@@ -1669,10 +1673,10 @@ The production target deploys one copy under `/Workspace/Users/ajaysin840@gmail.
 - **`startingOffsets=latest` can skip data.** If the Databricks job is down while the producer writes, those offsets are not replayed. Use `earliest` or a stored offset policy if exact-once ingest matters.
 - **Delta writes are append-only.** There is no `MERGE` deduplication in the table; duplicates are removed only when the snapshot is built.
 - **The public history is capped.** The exporter defaults to 30 days and 80,000 rows. Older rows remain in Delta but are not published.
-- **Realtime is layered, not absolute.** The static path polls a committed `live.json`; freshness depends on a five-minute GitHub cron that can drift. The relay can add a 20-second `/api/live` cache, but the current deployment serves presence only and reads points from `data/live.json`.
+- **Realtime is layered, not absolute.** The static path polls a committed `live.json`; freshness depends on a 30-minute GitHub cron that can drift. The relay can add a 20-second `/api/live` cache, but the current deployment serves presence only and reads points from `data/live.json`.
 - **Presence needs the relay.** GitHub Pages cannot count visitors. The relay is deployed at `https://voltscope-live.md-sarfarazalam840.workers.dev`, so each page now keeps its own room-based counter (`energy`, `crypto`, `finance`, `tech`); do not read one page's number as a site-wide audience metric. Without the relay the chip counts this tab only and says so.
 - **Only the newest day changes.** Completed UTC-day shards are immutable, so a late-arriving row for a past day needs a full shard rebuild, not an in-place merge.
-- **The live lane runs the Databricks job every five minutes.** That increases warehouse and job cost versus the 30-minute path. Lower the cron or disable `live_feed.yml` if the budget is tight; the site falls back to the 60-second snapshot.
+- **Free Edition pauses compute.** The fair-use quota shuts compute down for the rest of the day (a month in extreme cases), and a workspace that goes ~4 days without a browser sign-in can refuse to start its SQL warehouse for scheduled callers. The workflows now use quota-friendly cadences, disable job queues, start a stopped warehouse explicitly, and exit `75` (warn + skip) instead of failing in a retry loop. Keeping it available still needs a browser sign-in to the workspace every 2–3 days, or a paid tier.
 - **The template tests are not pipeline tests.** `sample_taxis_test.py` exercises Databricks Connect, not the energy contract.
 - **Three.js is vendored, not upgraded automatically.** `docs/assets/vendor/three/` pins r169. Refresh those files together with any addon import when you upgrade.
 - **The demo fallback is synthetic.** It is deterministic and clearly labelled, but it is not market data.

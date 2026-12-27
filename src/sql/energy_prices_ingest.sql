@@ -28,22 +28,30 @@
 --
 -- The `row_number()` guard is required, not decorative: Delta MERGE fails with
 -- "multiple source rows matched" when the USING side has two rows for one key.
+--
+-- PRUNING
+-- read_kafka still scans the <= 3-day retention, but the MERGE should not
+-- receive every retained row. The LEFT JOIN keeps only rows at or newer than
+-- the newest timestamp already stored for that (source, zone). The cutoff is
+-- per source and zone because ENTSO-E day-ahead timestamps sit in the future
+-- relative to AEMO/Elecz rows - a single global max would drop the real-time
+-- feeds. This is the energy equivalent of the flights snapshot_id prune.
 
 MERGE INTO workspace.default.energy_prices_realtime AS t
 USING (
   SELECT timestamp, zone, price, source
   FROM (
-    SELECT d.timestamp, d.zone, d.price, d.source,
+    SELECT msg.timestamp, msg.zone, msg.price, msg.source,
            row_number() OVER (
-             PARTITION BY d.timestamp, d.zone, d.source
-             ORDER BY d.price DESC
+             PARTITION BY msg.timestamp, msg.zone, msg.source
+             ORDER BY msg.price DESC
            ) AS rn
     FROM (
       SELECT from_json(
                CAST(value AS STRING),
                'timestamp STRING, zone STRING, price DOUBLE, source STRING,
                 country STRING, market STRING'
-             ) AS d
+             ) AS msg
       FROM read_kafka(
         bootstrapServers => secret('kafka-scope', 'kafka-bootstrap'),
         subscribe => 'energy-prices',
@@ -61,11 +69,21 @@ USING (
         `kafka.request.timeout.ms` => '20000',
         `kafka.session.timeout.ms` => '10000'
       )
-    )
-    WHERE d.timestamp IS NOT NULL
-      AND d.zone IS NOT NULL
-      AND d.price IS NOT NULL
-  )
+    ) k
+    LEFT JOIN (
+      SELECT source AS seen_source,
+             zone AS seen_zone,
+             max(to_timestamp(timestamp)) AS max_ts
+      FROM workspace.default.energy_prices_realtime
+      GROUP BY source, zone
+    ) seen
+      ON seen.seen_source = k.msg.source
+     AND seen.seen_zone = k.msg.zone
+    WHERE k.msg.timestamp IS NOT NULL
+      AND k.msg.zone IS NOT NULL
+      AND k.msg.price IS NOT NULL
+      AND (seen.max_ts IS NULL OR to_timestamp(k.msg.timestamp) >= seen.max_ts)
+  ) deduped
   WHERE rn = 1
 ) AS s
 ON  t.timestamp = s.timestamp

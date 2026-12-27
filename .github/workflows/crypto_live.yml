@@ -2,7 +2,9 @@ name: Crypto Live Feed
 
 on:
   schedule:
-    - cron: '*/5 * * * *'   # every 5 minutes: fresh crypto tail for the dashboard
+    # Every 2 hours, not every 5 minutes. Each run queries Databricks, and the
+    # Free Edition fair-use quota shuts compute down once it is spent.
+    - cron: '0 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -42,11 +44,19 @@ jobs:
       # wait when DATABRICKS_TOKEN was invalid.
       - name: Export crypto live tail from Databricks
         run: |
+          set +e
           python scripts/export_live_crypto.py \
             --out "${CRYPTO_LIVE_OUT}" \
             --window-minutes "${CRYPTO_LIVE_WINDOW_MINUTES}" \
             --max-rows "${CRYPTO_LIVE_MAX_ROWS}" \
             --max-wait "${CRYPTO_LIVE_MAX_WAIT}"
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            echo "::warning::Databricks compute is temporarily unavailable; keeping the previous live-crypto.json."
+            exit 0
+          fi
+          exit "$code"
 
       - name: Commit changed live tail
         run: |

@@ -1,7 +1,11 @@
 name: Energy Market Data to Kafka
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    # Every 2 hours, offset from the :00/:30 live lane so the two workflows never
+    # trigger energy_kafka_job at the same moment. Each trigger starts Databricks
+    # compute; the original 30-minute cadence helped exhaust the Free Edition
+    # fair-use quota, after which job triggers were disabled for the rest of the day.
+    - cron: '10 */2 * * *'
   workflow_dispatch:
 
 jobs:
@@ -30,13 +34,24 @@ jobs:
           ELECZ_ZONES: ${{ vars.ELECZ_ZONES }}
           ENTSOE_LOOKBACK_HOURS: ${{ vars.ENTSOE_LOOKBACK_HOURS }}
       - name: Trigger Databricks Job
+        id: trigger
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-        # No --wait: the energy ingest is also driven by the 5-minute live lane,
-        # which owns the wait. Here we only need the offsets drained.
+        # No --wait: the live lane owns the wait. Here we only need the offsets
+        # drained. Exit code 75 means Free Edition compute is temporarily
+        # unavailable (quota exhausted or the workspace was paused); skip this
+        # tick instead of failing the workflow in a retry loop.
         run: |
+          set +e
           python scripts/trigger_databricks_job.py \
             --job-name energy_kafka_job \
             --skip-if-running
+          code=$?
+          set -e
+          if [ "$code" -eq 75 ]; then
+            echo "::warning::Databricks compute is temporarily unavailable (Free Edition quota or paused workspace). Skipping this trigger; the next scheduled run will retry."
+            exit 0
+          fi
+          exit "$code"
         
