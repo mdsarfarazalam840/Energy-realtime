@@ -6,23 +6,13 @@
     "image_count": 13,
     "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-12-15",
-    "latest_date": "2026-12-28",
+    "first_date": "2026-12-16",
+    "latest_date": "2026-12-29",
     "window_days": 14,
-    "generated_at": "2026-12-28T22:43:34.554Z",
-    "cached_at": "2026-12-28T22:43:34.554Z"
+    "generated_at": "2026-12-29T20:10:11.489Z",
+    "cached_at": "2026-12-29T20:10:11.489Z"
   },
   "entries": [
-    {
-      "date": "2026-12-15",
-      "title": "Filaments on the Rotating Sun",
-      "explanation": "Why does the Sun look like a fuzzy tennis ball? Today’s hydrogen-light image is a 12-day composite from May 2026, inverted in brightness to highlight cooler, typically dark filaments of plasma in the Sun’s magnetically active chromosphere. As the Sun rotates from left to right, a pattern emerges: the fuzzy, ribbon-like filaments near the equator stretch. Why? Because the Sun isn’t solid. Earth’s crust keeps every piece moving at the same rate. Unlike Earth, the Sun is a huge ball of fluid-like plasma subject to “ differential rotation,” meaning different parts rotate at different speeds. The Sun’s equator spins every 25 days, faster than its poles spinning every 35 days. The uneven spinning shears the plasma and twists the Sun’s magnetic fields, powering flares and eruptions. By comparing how filaments and other magnetic features move, we learn more about how these structures connect to each other and shape the Sun’s complex magnetic field. Tomorrow’s picture: the Baby Eagle has landed",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/2026-05-16-28_Sequence.jpgHighRes_low1.jpg?w=4000&h=4000&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/2026-05-16-28_Sequence.jpgHighRes_low1.jpg?w=4000&h=4000&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-12-16",
       "title": "LBN 777: the Baby Eagle Nebula",
@@ -152,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/MoonHalo_Mckean_5612.jpg?w=5612&h=5184&fit=clip",
       "thumbnail_url": "",
       "copyright": "Brent Mckean"
+    },
+    {
+      "date": "2026-12-29",
+      "title": "The Rings and Moons of Uranus",
+      "explanation": "“ O, swear not by the moon, the inconstant moon,” Juliet pleads with Romeo, wishing for his unwavering love. Although we see our Moon change phase as it orbits the Earth, moons are more consistent than Juliet realizes. Today’s image, taken by the James Webb Space Telescope, shows Uranus surrounded by its vertical rings and nine of its twenty-nine moons in infrared light. Most of Uranus’s moons are named for characters from Shakespeare and Alexander Pope. The moons around Uranus, our Moon around Earth, and planets around stars all move according to Kepler’s three laws of planetary motion. These laws describe the shapes of stable orbits and how orbital speed and period depend on distance. Johannes Kepler established his three laws from from Tycho Brahe ’s observations of the motion of Solar System planets, and Isaac Newton later showed they are a natural consequence of gravity. With such cosmic dependability, would you swear your love by the moon? Tomorrow’s picture: shine bright like a meteor",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/uranus.jpg?w=1280&h=925&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/uranus.jpg?w=1280&h=925&fit=clip",
+      "thumbnail_url": "",
+      "copyright": "NASA, ESA, CSA, STScI"
     }
   ],
   "demo": false
