@@ -9428,6 +9428,17 @@
   "demo": false,
   "filings": [
     {
+      "accession": "0001652044-26-000091",
+      "cik": "0001652044",
+      "document": "goog-20261224.htm",
+      "filed": "2026-12-29",
+      "form": "8-K",
+      "items": "1.05",
+      "period": "2026-12-24",
+      "ticker": "GOOGL",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm"
+    },
+    {
       "accession": "0001730168-26-000094",
       "cik": "0001730168",
       "document": "avgo-20261101.htm",
@@ -11848,17 +11859,6 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000059/goog-20260602.htm"
     },
     {
-      "accession": "0001193125-26-259830",
-      "cik": "0001652044",
-      "document": "d36818d8k.htm",
-      "filed": "2026-06-05",
-      "form": "8-K",
-      "items": "1.01,3.03,5.03,9.01",
-      "period": "2026-06-05",
-      "ticker": "GOOGL",
-      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000119312526259830/d36818d8k.htm"
-    },
-    {
       "accession": "0001065280-26-000189",
       "cik": "0001065280",
       "document": "nflx-20260604.htm",
@@ -12376,7 +12376,7 @@
       "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000006/aapl-20251227.htm"
     }
   ],
-  "generated_at": "2026-12-17T06:00:14Z",
+  "generated_at": "2026-12-29T20:03:48Z",
   "meta": {
     "archive": "https://www.sec.gov/edgar/search/",
     "company_count": 27,
@@ -12388,7 +12388,7 @@
       "8-K": 193,
       "DEF 14A": 7
     },
-    "latest_filed": "2026-12-16",
+    "latest_filed": "2026-12-29",
     "sectors": [
       "Energy",
       "Financials",
