@@ -6,23 +6,13 @@
     "image_count": 13,
     "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-12-17",
-    "latest_date": "2026-12-30",
+    "first_date": "2026-12-18",
+    "latest_date": "2026-12-31",
     "window_days": 14,
-    "generated_at": "2026-12-30T19:44:10.224Z",
-    "cached_at": "2026-12-30T19:44:10.224Z"
+    "generated_at": "2026-12-31T06:51:25.210Z",
+    "cached_at": "2026-12-31T06:51:25.210Z"
   },
   "entries": [
-    {
-      "date": "2026-12-17",
-      "title": "Geminids Between Winter Walnut Trees",
-      "explanation": "Do you make a wish when you see a shooting star? You could have made about fifty wishes per hour when the Geminids meteor shower peaked this year on the night of December 13. This composite image was taken in Torraño, Spain, one day before the peak. It combines almost three hours of total exposure time and nearly one thousand frames. The walnut trees in the foreground are bare, as suits them approaching the Northern Hemisphere ‘s winter. If you missed the peak, you may still be able to catch some stragglers tonight coming from the direction of the constellation of Gemini, the Twins, or you might look out for one of the next opportunities. Unusually for meteor showers, the Geminids are caused by dust grains from an asteroid, not by a comet. Asteroid 3200 Phaethon was named after the son of the sun god in Greek mythology, whose wish it was to drive the chariot of the sun for one day, with rather unfortunate results. Gallery: Geminids Meteor Shower of 2026 Tomorrow’s picture: twin bursts?",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/Nogales_Geminidas.jpeg?w=6000&h=4000&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/Nogales_Geminidas.jpeg?w=6000&h=4000&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-12-18",
       "title": "Candidate GRB Lens Pair",
@@ -150,6 +140,16 @@
       "media_type": "image",
       "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/geminids_puer.jpg?w=3000&h=2058&fit=clip",
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/geminids_puer.jpg?w=3000&h=2058&fit=clip",
+      "thumbnail_url": "",
+      "copyright": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "A Year of Launches",
+      "explanation": "Tonight there will be celebrations and fireworks shows in many parts of the world. A professional display may typically have tens to hundreds of fireworks per minute, or more. In contrast, today’s featured image presents a much slower display. How so? The fiery tracks in the sky shown here were caused by rocket launches on different days of the year, each one observed for about five minutes from a rooftop in Orlando, Florida, USA. There were 27 launches caught on camera during 2026 and registered in this image. To capture all of them, the photographer had to create a clever setup that protected the equipment from the weather and automatically checked the launch schedule. The foreground view shows Lake Eola, looking toward the Space Coast launch pads, a little over 80 km away. Many of these launches carried communications satellites into orbit, from where they will help friends and relatives all over the world call each other tonight to wish a happy New Year! Tomorrow’s picture: the southern sky",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/LaunchpadWrapped-Orlando-StevenMadow.jpg?w=2000&h=2500&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/LaunchpadWrapped-Orlando-StevenMadow.jpg?w=2000&h=2500&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
     }
