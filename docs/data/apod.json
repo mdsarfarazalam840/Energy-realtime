@@ -6,23 +6,13 @@
     "image_count": 13,
     "video_count": 1,
     "other_count": 0,
-    "first_date": "2026-12-19",
-    "latest_date": "2027-01-01",
+    "first_date": "2026-12-20",
+    "latest_date": "2027-01-02",
     "window_days": 14,
-    "generated_at": "2027-01-01T20:04:58.191Z",
-    "cached_at": "2027-01-01T20:04:58.191Z"
+    "generated_at": "2027-01-02T06:47:44.155Z",
+    "cached_at": "2027-01-02T06:47:44.155Z"
   },
   "entries": [
-    {
-      "date": "2026-12-19",
-      "title": "Pinhole Panorama Solargraph",
-      "explanation": "The annual drift of the Sun’s daily arc through planet Earth’s sky is captured in this remarkable fisheye solargraph. The result of an ambitious all-sky panorama project, it compresses 354 days of the Sun’s journey above the horizon at Saint Petersburg, Russia into a single frame. A metal can divided into four sections, each section consisting of a pinhole projecting an image on photographic paper, was used to make the 354 day long continuous exposure, running from 2025 February 2 through 2026 January 22. Of course, the Sun’s track closest to the zenith, centered in the digitized frame, corresponds to the northern summer solstice. The track closest to the horizon is at the solstice that marks the beginning of northern winter. In 2025 and again In 2026 the northern winter solstice will fall on December 21. Tomorrow’s picture: a year of sunsets",
-      "media_type": "image",
-      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/FisheyeSolargraphyPanorama360Milovanova.jpg?w=4397&h=4397&fit=clip",
-      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/FisheyeSolargraphyPanorama360Milovanova.jpg?w=4397&h=4397&fit=clip",
-      "thumbnail_url": "",
-      "copyright": ""
-    },
     {
       "date": "2026-12-20",
       "title": "Solstice: A Year of California Sunsets",
@@ -152,6 +142,16 @@
       "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2027/january/Outlook-2mtpqwvm.jpg?w=2900&h=1813&fit=clip",
       "thumbnail_url": "",
       "copyright": ""
+    },
+    {
+      "date": "2027-01-02",
+      "title": "Galaxies in Space",
+      "explanation": "The luminous band of starlight along the plane of our Milky Way galaxy extends beyond the limb of planet Earth in this space age snapshot captured by astronaut Don Pettit. His camera, with low light and long exposure settings, was pointed out the window of a Dragon crew spacecraft docked with the International Space Station on 2025, January 29. The orbital outpost was at an altitude of about 400 kilometers above the Pacific Ocean at the time. Motion blurs the Earth below, while the gorgeous view from low Earth orbit includes the Milky Way’s prominent satellite galaxies, known as the Large and Small Magellanic Clouds, toward the upper left in the frame. Fans of southern skies can also spot the Southern Cross. The four brightest stars of the famous southern constellation Crux are near picture center, just beyond the edge of the bright horizon and shining through Earth’s orange tinted atmospheric glow. Tomorrow’s picture: snowy night",
+      "media_type": "image",
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2027/january/iss072e574593_DonPetit4096.jpg?w=4096&h=2731&fit=clip",
+      "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2027/january/iss072e574593_DonPetit4096.jpg?w=4096&h=2731&fit=clip",
+      "thumbnail_url": "",
+      "copyright": "License: NASA, ISS Expedition 72, Don Petit"
     }
   ],
   "demo": false
